@@ -154,7 +154,7 @@ html,body{overflow:hidden}body{height:100dvh}
 window.onerror=(m,u,l)=>{const t=document.getElementById('text');if(t)t.textContent='Ошибка: '+m+' (стр. '+l+')'};
 const $=id=>document.getElementById(id);
 const names=['Землянка','Избушка','Домик','Изба-пятистенка','Коттедж','Дом на две семьи','Усадьба','Терем','Общежитие','Многоэтажка','Башня','Квартал'];
-const need=h=>1.2*1.28**h,eff=p=>.92**p,pick=k=>Math.round(1.3**k+k*.4),mn=v=>v?+(.5*(1-.8**v)*need(s.up[0])*eff(s.up[1])).toFixed(2):0;
+const need=h=>.6*1.28**h,eff=p=>.92**p,pick=k=>Math.round(1.3**k+k*.4),mn=v=>v?+(.5*(1-.8**v)*need(s.up[0])*eff(s.up[1])).toFixed(2):0;
 const KEY='teply-dom';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(v){try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}}
@@ -167,16 +167,16 @@ let round=null,note='';
 function clearPit(){document.querySelectorAll('.bit,.pop').forEach(e=>e.remove());$('rock').hidden=false;rtype=pickType();hp=rtype=='i'?6:3;round=null;note=''}
 let rtype='n';function pickType(){if((typeof s=='object'&&s&&s.rocks||0)<3)return 'n';const r=Math.random();return r<.15?'g':r<.3?'i':r<.4?'b':'n'}
 function finish(ok,why){if(tstep==4){tstep=0;tutShow()}
-const n=ok?Math.round(round.goal*pick(s.up[2])*combo*(round.gold?2:1)*(round.mult||1)):0;
-s.coal+=n;s.score=(s.score||0)+n;sfx(ok?'win':'fail');vib(ok?[30,40,30]:80);combo=ok?Math.min(5,combo+1):1;const lastTut=round.tut&&s.rocks==3;clearPit();note=(ok?`<span style="color:#7dff9a">Точно! +${n}</span>`:`<span style="color:#ff6b6b">${why}</span>`)+(lastTut?'<br><span style="color:#ffd978;font-size:15px">Учёба пройдена! Теперь берите только нужные</span>':'');
+const mu=Math.max(round.gold||Math.random()<Math.min(.5,.06*s.up[2])?2:1,round.mult||1),n=ok?Math.round(round.goal*mu*(1+.1*(combo-1))):0;
+s.coal+=n;s.score=(s.score||0)+n;sfx(ok?'win':'fail');vib(ok?[30,40,30]:80);combo=ok?Math.min(5,combo+1):1;const lastTut=round.tut&&s.rocks==3;clearPit();note=(ok?`<span style="color:#7dff9a">Точно! +${n}${mu>1?' ×'+mu:''}</span>`:`<span style="color:#ff6b6b">${why}</span>`)+(lastTut?'<br><span style="color:#ffd978;font-size:15px">Учёба пройдена! Теперь берите только нужные</span>':'');
 }
 function smash(){
-if(tstep==1){tstep=4;tutShow()}const tut=(s.rocks||0)<3;s.rocks=(s.rocks||0)+1;const L=Math.min(s.up[0],6),count=tut?4:6+Math.min(L,3),max=tut?4:6+L*3;
+if(tstep==1){tstep=4;tutShow()}const tut=(s.rocks||0)<3;s.rocks=(s.rocks||0)+1;const H=s.up[0],L=Math.min(H,6),count=tut?4:6+Math.min(L,3),max=tut?4:6+H*3;
 const w=Array.from({length:count},()=>1+Math.floor(Math.random()*max));
 const order=w.map((_,i)=>i).sort(()=>Math.random()-.5);
 const goal=order.slice(0,tut?count:L<2?3:4).reduce((a,i)=>a+w[i],0);
 const gold=Math.floor(Math.random()*count);
-round={goal,tut,mult:tut?1:{n:1,g:3,i:1.5,b:2.5}[rtype],sum:0,gold:false,end:s.t+(tut?14:(9-L*.6)*(rtype=='b'?.55:1))};$('rock').hidden=true;
+round={goal,tut,mult:tut?1:{n:1,g:2,i:1.5,b:2}[rtype],sum:0,gold:false,end:s.t+(tut?14:(9-L*.6)*(rtype=='b'?.55:1))};$('rock').hidden=true;
 w.forEach((v,i)=>{const b=document.createElement('i');b.className='bit'+(i==gold?' gold':'');b.textContent=v;
 b.style.left=(i%5*19+3+Math.random()*4)+'%';b.style.top=(34+Math.floor(i/5)*70+Math.random()*24)+'px';
 b.take=()=>{if(!run||!round)return;const on=b.classList.toggle('sel');round.sum+=on?v:-v;sfx(on?'pick':'unpick',Math.min(1,round.sum/round.goal));if(i==gold)round.gold=on;
@@ -209,7 +209,7 @@ else if(r<.75){s.frost=s.t+15;toast('🥶 Лютый мороз! Расход ×
 else{const x=Math.max(10,Math.round(B*20));deal=x;$('deal').textContent=`🛒 Торговец: ${x} угля → ${Math.round(x*2.5)}`;$('deal').hidden=false;clearTimeout(dealT);dealT=setTimeout(()=>{deal=null;$('deal').hidden=true},9000)}}
 $('deal').onclick=()=>{if(deal&&s.coal>=deal){s.coal+=deal*1.5;sfx('win');toast('🛒 Выгодный обмен!')}else toast('Не хватает угля');deal=null;$('deal').hidden=true;clearTimeout(dealT)};
 let tstep=0,tutDone=false;try{tutDone=!!localStorage.getItem(KEY+'-tut')}catch(e){}
-const TT={1:['#pit','👆 Бейте глыбу, чтобы добыть уголь'],2:['#open','Угля хватает! Откройте «Прокачка»'],3:['#b2','Купите кирку: больше угля за осколок'],4:['#pit','Глыба раскололась! Нажимайте на маленькие кусочки, чтобы набрать сумму равную цели']};
+const TT={1:['#pit','👆 Бейте глыбу, чтобы добыть уголь'],2:['#open','Угля хватает! Откройте «Прокачка»'],3:['#b2','Купите кирку: шанс двойной добычи'],4:['#pit','Глыба раскололась! Нажимайте на маленькие кусочки, чтобы набрать сумму равную цели']};
 function tutShow(){$('tut').hidden=!tstep;if(tstep)tutPlace()}
 function tutPlace(){if(!tstep)return;if(tstep==3&&$('sheet').hidden)tstep=2;const [sel,txt]=TT[tstep],r=document.querySelector(sel).getBoundingClientRect(),h=$('hole'),t=$('hint'),pd=4;t.textContent=txt;h.style.cssText=`left:${r.left-pd}px;top:${r.top-pd}px;width:${r.width+pd*2}px;height:${r.height+pd*2}px`;t.style.top=Math.max(8,r.top-pd-t.offsetHeight-14)+'px'}
 setInterval(tutPlace,250);
@@ -271,13 +271,13 @@ $('msg').textContent=`${storm?'❄️ Метель':dark?'🌙 Ночь':'☀️
 $('scene').classList.toggle('storm',storm);
 document.querySelectorAll('.win').forEach(w=>w.style.background=s.temp>35?'#ffbd4a':'#6cc4ff');
 const sp=(c,t)=>`<span style="color:${c}">${t}</span>`;
-set($('tip'),round?(round.tut?sp('#ffd978','Бери все! '):'')+sp('#ffd978','🎯'+round.goal)+' '+sp(round.sum>round.goal?'#ff6b6b':'#7dff9a',round.sum)+' '+sp('#6cc4ff','⏱'+Math.ceil(round.end-s.t)):(dark?sp('#8fb4ff','🌙 Шахта спит'):note||sp('#ffbd4a','Бей!')+' '+sp('#6cc4ff','×'+combo)+({g:' '+sp('#ffd93d','✨×3'),i:' '+sp('#9fe3ff','🧊×1.5'),b:' '+sp('#ff7b5c','💣×2.5')}[rtype]||'')));
+set($('tip'),round?(round.tut?sp('#ffd978','Бери все! '):'')+sp('#ffd978','🎯'+round.goal)+' '+sp(round.sum>round.goal?'#ff6b6b':'#7dff9a',round.sum)+' '+sp('#6cc4ff','⏱'+Math.ceil(round.end-s.t)):(dark?sp('#8fb4ff','🌙 Шахта спит'):note||sp('#ffbd4a','Бей!')+' '+sp('#6cc4ff','комбо +'+(combo-1)*10+'%')+({g:' '+sp('#ffd93d','✨×2'),i:' '+sp('#9fe3ff','🧊×1.5'),b:' '+sp('#ff7b5c','💣×2')}[rtype]||'')));
 set($('rock'),pickSVG(k)+'<br>'+hp);
 set($('stove'),stoveSVG(p,72));
 $('roof').classList.toggle('smoke',s.coal>0);
 s.up.forEach((v,i)=>{const b=$('b'+i),c=cost(i,v);b.style.order=-c;b.style.setProperty('--ac',['#e0765c','#ffbd4a','#6cc4ff','#7dff9a'][i]);
 const ic=i==0?'<svg viewBox="0 0 40 40" width="34" height="34"><path d="M4 20L20 6l16 14z" fill="#8e3038"/><rect x="8" y="20" width="24" height="16" fill="#b9855a"/><rect x="17" y="26" width="6" height="10" fill="#4a2616"/><rect x="11" y="23" width="4" height="4" fill="#ffd35c"/></svg>':i==1?stoveSVG(v,34):i==2?pickSVG(v):minerSVG(38);
-const ef=i==0?`дом больше, расход +${Math.round((need(v+1)/need(v)-1)*100)}%`:i==1?`расход −${Math.round((1-eff(v+1)/eff(v))*100)}%`:i==2?`+${pick(v+1)-pick(v)} за осколок`:`покроют +${Math.round(50*(.8**v-.8**(v+1)))}% расхода днём`;
+const ef=i==0?`дом больше, расход +${Math.round((need(v+1)/need(v)-1)*100)}%`:i==1?`расход −${Math.round((1-eff(v+1)/eff(v))*100)}%`:i==2?`шанс ×2: ${Math.min(50,6*(v+1))}%`:`покроют +${Math.round(50*(.8**v-.8**(v+1)))}% расхода днём`;
 set(b,`${ic}<b>${label[i]} ${v+1}</b><small>${ef}</small><div class="cost"><i style="width:${Math.min(100,Math.floor(s.coal/c*20)*5)}%"></i><span>${c} угля</span></div>`);b.classList.toggle('can',s.coal>=c);b.disabled=s.coal<c});
 $('open').classList.toggle('can',s.up.some((v,i)=>s.coal>=cost(i,v)));$('pc').textContent='Уголь: '+Math.floor(s.coal);
 }
