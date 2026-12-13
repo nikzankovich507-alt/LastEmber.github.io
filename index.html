@@ -31,9 +31,9 @@ button{font:inherit;color:inherit;border:0;border-radius:12px;cursor:pointer}
 @keyframes fade{to{opacity:.15}}
 .pop{position:absolute;font-weight:700;color:#ffd978;pointer-events:none;animation:up .6s forwards}
 @keyframes up{to{transform:translateY(-34px);opacity:0}}
-#snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 2px,transparent 3px),radial-gradient(#fff9 1px,transparent 2px);background-size:90px 90px,50px 50px;animation:snow 6s linear infinite}
+#snow{position:absolute;left:0;right:0;top:-90px;bottom:0;pointer-events:none;background-image:radial-gradient(#fff 2px,transparent 3px),radial-gradient(#fff9 1.5px,transparent 2.5px);background-size:90px 90px;background-position:0 0,45px 45px;animation:snow 6s linear infinite;will-change:transform}
 .storm #snow{animation-duration:1.2s}
-@keyframes snow{to{background-position:90px 180px,-50px 150px}}
+@keyframes snow{to{transform:translateY(90px)}}
 #roof{position:relative}
 #roof::before{content:'';position:absolute;left:60%;top:-4px;width:11px;height:18px;background:#6b3b2d}
 #roof.smoke::after{content:'';position:absolute;left:60%;top:-18px;width:13px;height:13px;border-radius:50%;background:#cfd6e4;animation:puff 1.4s infinite}
@@ -52,10 +52,10 @@ button{font:inherit;color:inherit;border:0;border-radius:12px;cursor:pointer}
 #scene.night{background:linear-gradient(#070d24,#243a66)}
 #scene.storm{background:linear-gradient(#27344c,#7f93ad)!important}
 #bg{position:absolute;inset:0;width:100%;height:100%}
-#orb{position:absolute;right:20px;top:26px;width:30px;height:30px;border-radius:50%;background:#ffe27a;box-shadow:0 0 24px #ffe27a}
+#orb{position:absolute;right:20px;top:26px;width:30px;height:30px;border-radius:50%;background:#ffd966;box-shadow:0 0 14px #ffd96688}
 .night #orb{background:transparent;box-shadow:inset -9px 5px 0 #eef3ff}
 #msg{width:100%;padding:3px 8px;font-size:13px;font-weight:700;background:#0d1a33aa;z-index:1}
-#roof{border-bottom-color:#8e3038;border-width:0 18px 34px;filter:drop-shadow(0 -5px 0 #fff)}
+#roof{border-bottom-color:#8e3038;border-width:0 18px 34px}
 #house{position:relative;background:repeating-linear-gradient(#a8683f 0 8px,#7d4628 8px 11px);padding:8px;box-shadow:0 0 0 2px #5a301c}
 #house::after{content:'';grid-column:1/-1;justify-self:center;width:20px;height:28px;margin-bottom:-8px;border-radius:10px 10px 0 0;background:radial-gradient(circle at 75% 55%,#ffd35c 2px,#4a2616 3px)}
 .win{position:relative;border:2px solid #f6e6c8;box-shadow:0 0 9px #ffbd4a99}
@@ -69,9 +69,9 @@ button{font:inherit;color:inherit;border:0;border-radius:12px;cursor:pointer}
 #htube{width:10px;height:48px;margin:auto;border:2px solid #10213f;border-radius:6px;display:flex;align-items:flex-end}
 #hmerc{width:100%}
 #cover{z-index:20}
-.gl circle{animation:tw 1.4s infinite;filter:drop-shadow(0 0 4px currentColor)}
+.ga{animation:tw 1.4s infinite}.gb{animation:tw 1.4s .7s infinite}
 @keyframes tw{50%{opacity:.3}}
-@media (prefers-reduced-motion:reduce){.gl circle{animation:none}}
+@media (prefers-reduced-motion:reduce){.ga,.gb{animation:none}}
 .row{font-size:17px;text-shadow:0 2px 4px #000}
 #lvl{color:#ffd978}#coal{color:#ffbd4a}#left{color:#6cc4ff}#score{color:#ffd978}#best{color:#7dff9a}
 #msg{font-size:15px;color:#ffe9a8;text-shadow:0 2px 4px #000}
@@ -98,7 +98,7 @@ html,body{overflow:hidden}body{height:100dvh}
 @keyframes walk{0%{left:22%;transform:scaleX(1)}49%{left:68%;transform:scaleX(1)}50%{left:68%;transform:scaleX(-1)}99%{left:22%;transform:scaleX(-1)}100%{left:22%;transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.mnr{animation:none}}
 .lamp2{animation:tw 1.8s infinite}
-.mnr svg{animation:bob .5s ease-in-out infinite alternate;filter:drop-shadow(0 2px 2px #0008)}
+.mnr svg{animation:bob .5s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.lamp2,.mnr svg{animation:none}}
 .mnr::after{content:'';position:absolute;left:2px;right:2px;bottom:-2px;height:6px;border-radius:50%;background:#0006;z-index:-1}
@@ -122,10 +122,10 @@ html,body{overflow:hidden}body{height:100dvh}
 @keyframes pls{to{scale:1.07}}
 .sp{position:absolute;left:50%;top:60%;width:5px;height:5px;border-radius:50%;background:#ffd35c;pointer-events:none;animation:spk .5s forwards;z-index:2}
 @keyframes spk{to{transform:translate(var(--dx),var(--dy));opacity:0}}
-#aur{position:absolute;inset:0 0 40% 0;opacity:0;transition:opacity 3s;background:linear-gradient(100deg,transparent 10%,#5dffb066 30%,#6a7dff55 55%,#ff7bf044 75%,transparent 90%);filter:blur(10px);animation:aur 8s ease-in-out infinite alternate;pointer-events:none}
+#aur{position:absolute;inset:0 0 40% 0;opacity:0;transition:opacity 3s;background:linear-gradient(100deg,transparent 10%,#5dffb066 30%,#6a7dff55 55%,#ff7bf044 75%,transparent 90%);animation:aur 8s ease-in-out infinite alternate;pointer-events:none}
 #scene.clear #aur{opacity:1}
 @keyframes aur{to{transform:translateX(24px) skewX(8deg)}}
-#stove.lit{filter:drop-shadow(0 0 10px #ff8a1fcc)}
+#stove.lit{background:radial-gradient(circle at 50% 70%,#ff8a1f66,transparent 65%)}
 #stove path[fill="#ff8a1f"]{animation:fl .35s infinite alternate;transform-box:fill-box;transform-origin:center bottom}
 @keyframes fl{to{transform:scaleY(1.25)}}
 #deal{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:12;background:#7dff9a;color:#17191f;font-weight:700;padding:12px 18px;border-radius:14px;box-shadow:0 4px 16px #000a}#deal[hidden]{display:none}
@@ -135,12 +135,18 @@ html,body{overflow:hidden}body{height:100dvh}
 #hint{position:fixed;left:50%;transform:translateX(-50%);max-width:82%;background:#ffd978;color:#17191f;font-weight:700;padding:10px 14px;border-radius:14px;text-align:center;font-size:15px;box-shadow:0 4px 16px #0008;animation:nod 1s infinite alternate}
 @keyframes nod{to{margin-top:-5px}}
 #hint{pointer-events:auto}
+#village{position:absolute;left:0;right:0;bottom:0;height:90px;pointer-events:none}
+.vw{fill:#ffd35c}#village.cold .vw{fill:#6cc4ff}
+.sm{animation:smk 2.4s infinite;transform-box:fill-box}
+@keyframes smk{from{transform:translate(0,0) scale(.6);opacity:.8}to{transform:translate(8px,-16px) scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sm{animation:none}}
+.win{background:#ffbd4a}#house.chill .win{background:#6cc4ff}
 </style></head><body>
 <div class="row"><span id="lvl"></span><span id="coal"></span></div>
 <div class="row"><span id="temp"></span><span id="left"></span></div>
 <div class="row"><span id="score"></span><span id="best"></span></div>
 <div id="fuel"><i id="ffill"></i><span id="ftxt"></span></div>
-<div id="scene"><svg id="bg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 160L70 70l55 65 70-90 85 100 55-60 65 75v40H0z" fill="#5d769c"/><path d="M195 45l-24 31 15-5 11 9 9-7 13 6zM70 70l-17 21 17-6 14 8z" fill="#fff"/><g fill="#1f4a43" stroke="#fff" stroke-width="1.5"><path id="pine" d="M40 95l18 30H49l19 30H55l17 28H8l17-28H12l19-30h-9z"/><use href="#pine" x="45" y="45" transform="scale(.8)"/><use href="#pine" x="315"/><use href="#pine" x="400" y="40" transform="scale(.8)"/></g><path d="M0 180q60-18 130 0t140 0 130-4v24H0z" fill="#eef5ff"/></svg><div id="aur"></div><div id="orb"></div><div id="therm"><div id="tube"><div id="merc"></div></div><span id="out"></span></div><div id="snow"></div><button id="pbtn" class="ib" style="left:6px">⏸</button><div id="msg"></div><div id="stove"></div><div id="roof"></div><div id="house"></div><div id="crew"></div></div>
+<div id="scene"><svg id="bg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 160L70 70l55 65 70-90 85 100 55-60 65 75v40H0z" fill="#5d769c"/><path d="M195 45l-24 31 15-5 11 9 9-7 13 6zM70 70l-17 21 17-6 14 8z" fill="#fff"/><g fill="#1f4a43" stroke="#fff" stroke-width="1.5"><path id="pine" d="M40 95l18 30H49l19 30H55l17 28H8l17-28H12l19-30h-9z"/><use href="#pine" x="45" y="45" transform="scale(.8)"/><use href="#pine" x="315"/><use href="#pine" x="400" y="40" transform="scale(.8)"/></g><path d="M0 180q60-18 130 0t140 0 130-4v24H0z" fill="#eef5ff"/></svg><div id="aur"></div><div id="orb"></div><div id="therm"><div id="tube"><div id="merc"></div></div><span id="out"></span></div><div id="snow"></div><div id="village"></div><button id="pbtn" class="ib" style="left:6px">⏸</button><div id="msg"></div><div id="stove"></div><div id="roof"></div><div id="house"></div><div id="crew"></div></div>
 <div id="pit"><div id="tip"></div><button id="rock"></button></div>
 <button id="open">⬆ Прокачка</button>
 <div id="sheet" hidden><div id="back"></div><div id="panel"><div id="phead"><b>Прокачка</b><span id="pc"></span><button id="close">✕</button></div><div id="shop"><button id="b0"></button><button id="b1"></button><button id="b2"></button><button id="b3"></button></div></div></div>
@@ -159,6 +165,8 @@ const KEY='teply-dom';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(v){try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}}
 function record(d,key='-best'){try{const r=Math.max(d,+localStorage.getItem(KEY+key)||0);localStorage.setItem(KEY+key,r);return r}catch(e){return d}}
+let bestS=0;try{bestS=+localStorage.getItem(KEY+'-score')||0}catch(e){}
+function rec(v){if(v>bestS){bestS=v;try{localStorage.setItem(KEY+'-score',bestS)}catch(e){}}return bestS}
 function score(){return Math.floor((s.score||0)+(day()-1)*100)}
 const cost=(i,v)=>Math.round([200*1.6**v,80*1.5**v,70*1.5**v,300*1.7**v][i]/10)*10;
 const label=['Дом','Печка','Кирка','Шахтёры'];
@@ -213,7 +221,7 @@ const TT={1:['#pit','👆 Бейте глыбу, чтобы добыть уго�
 function tutShow(){$('tut').hidden=!tstep;if(tstep)tutPlace()}
 function tutPlace(){if(!tstep)return;if(tstep==3&&$('sheet').hidden)tstep=2;const [sel,txt]=TT[tstep],r=document.querySelector(sel).getBoundingClientRect(),h=$('hole'),t=$('hint'),pd=4;t.innerHTML=txt+(tstep==9?'<br><small style="opacity:.7">Нажмите, чтобы продолжить</small>':'');h.style.cssText=`left:${r.left-pd}px;top:${r.top-pd}px;width:${r.width+pd*2}px;height:${r.height+pd*2}px`;t.style.top=(r.top<180?r.bottom+pd+14:Math.max(8,r.top-pd-t.offsetHeight-14))+'px'}
 setInterval(tutPlace,250);
-const INFO=[['#b0','🏠 Дом: чем он больше, тем крупнее осколки и награда. Но и угля он тратит больше.'],['#b1','🔥 Печка: улучшайте её, чтобы уголь сгорал медленнее.'],['#b3','⛏ Шахтёры: днём сами добывают уголь и покрывают часть расхода. Ночью спят.'],['#fuel','🔥 Сколько угля у вас и сколько нужно до утра. Зелёная шкала: хватит, красная: добывайте!'],['#temp','🌡 Температура в доме. Упадёт до −10°: жильцы замёрзнут.'],['#msg','🌙 Днём добывайте уголь, ночью шахта закрыта и холоднее. Здесь таймер до смены.'],['#score','⭐ Очки: добытый уголь и прожитые дни. Побейте свой рекорд!'],['#b2','⛏ Кирка: даёт шанс получить двойную добычу.']];
+const INFO=[['#b0','🏠 Дом: чем он больше, тем крупнее осколки и награда. Но и угля он тратит больше. Каждый 3-й уровень строит новый дом в посёлке.'],['#b1','🔥 Печка: улучшайте её, чтобы уголь сгорал медленнее.'],['#b3','⛏ Шахтёры: днём сами добывают уголь и покрывают часть расхода. Ночью спят.'],['#fuel','🔥 Сколько угля у вас и сколько нужно до утра. Зелёная шкала: хватит, красная: добывайте!'],['#temp','🌡 Температура в доме. Упадёт до −10°: жильцы замёрзнут.'],['#msg','🌙 Днём добывайте уголь, ночью шахта закрыта и холоднее. Здесь таймер до смены.'],['#score','⭐ Очки: добытый уголь и прожитые дни. Побейте свой рекорд!'],['#b2','⛏ Кирка: даёт шанс получить двойную добычу.']];
 let info=[],keep=false,seen=[];try{seen=JSON.parse(localStorage.getItem(KEY+'-seen'))||[]}catch(e){}
 const tp=k=>INFO.find(x=>x[0]==k);
 const R=['#fuel','#temp','#msg','#score','#b2','#b1','#b0','#b3'].map(tp);
@@ -223,6 +231,11 @@ function infoNext(){if(!info.length){tstep=0;$('sheet').hidden=!keep;keep=false;
 $('hint').onclick=()=>{if(tstep==9)infoNext()};
 $('again').onclick=()=>{pauseOff();info=R.slice();infoNext()};
 function tutStart(){if(tutDone||s.up[2]>0||(s.rocks||0)>0)return;try{localStorage.setItem(KEY+'-onb','1')}catch(e){}onboard=true;tstep=1;tutShow()}
+let lastV=-1;
+function village(h){const n=Math.min(8,Math.floor(h/3)),sl=[[62,.8],[338,.8],[112,.65],[288,.65],[150,.5],[250,.5],[22,.7],[378,.7]],W=['#a8683f','#b9855a','#c0614a','#9aa7b8','#d8c9a8','#8f6aa0','#5f8f78','#c9a24a'],Rf=['#8e3038','#2f5d8a','#3b7a57','#7a3b8a','#a65b1f','#4a4a5e','#8e3038','#2f5d8a'];let o='';
+for(let i=0;i<n;i++){const [x,k]=sl[i],y=96-(1-k)*24;o+=`<g transform="translate(${x} ${y}) scale(${k})"><rect x="9" y="-52" width="7" height="14" fill="#5a301c"/><circle class="sm" cx="12" cy="-56" r="4" fill="#cfd6e4" style="animation-delay:${i*.4}s"/><rect x="-18" y="-24" width="36" height="24" fill="${W[i]}"/><path d="M-23-24L0-46L23-24Z" fill="${Rf[i]}"/><path d="M-23-24L0-46L23-24L19-24L0-41L-19-24Z" fill="#fff"/><rect class="vw" x="-12" y="-17" width="9" height="9" rx="1"/><rect x="4" y="-14" width="8" height="14" fill="#4a2616"/></g>`}
+$('village').innerHTML=`<svg viewBox="0 0 400 100" preserveAspectRatio="xMidYMax meet" style="width:100%;height:100%">${o}</svg>`;
+if(lastV>=0&&n>lastV&&run){toast('🏘 В посёлке появился новый дом!');sfx('ach')}lastV=n}
 function minerSVG(w){return `<svg viewBox="0 0 36 40" width="${w}" height="${Math.round(w*1.11)}"><circle class="lamp2" cx="16" cy="8" r="6" fill="#fff6c0" opacity=".45"/><rect x="10" y="26" width="5" height="13" rx="2" fill="#2b2f3a"/><rect x="17" y="26" width="5" height="13" rx="2" fill="#2b2f3a"/><rect x="7" y="22" width="18" height="12" rx="5" fill="#d86a2a"/><rect x="7" y="28" width="18" height="2.5" fill="#ffe27a"/><path d="M25 34L30 17" stroke="#8a5a32" stroke-width="2.4" stroke-linecap="round"/><path d="M24 17q6-7 11 0" stroke="#c5ccda" stroke-width="2.8" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="19" rx="6.5" ry="6" fill="#f2c9a0"/><path d="M9.5 20q6.5 13 13 0q-6.5 3.5-13 0z" fill="#8a4f2a"/><circle cx="13.5" cy="17.5" r="1" fill="#222"/><circle cx="18.5" cy="17.5" r="1" fill="#222"/><path d="M8 15a8 8 0 0116 0z" fill="#ffc93c"/><rect x="6" y="14" width="20" height="3" rx="1.5" fill="#e0a31a"/><circle cx="16" cy="9" r="2.3" fill="#fffbe0"/></svg>`}
 function set(el,h){if(el._h!==h)el.innerHTML=el._h=h}
 function pickSVG(k){const hue=Math.floor(k/10)*90;k=Math.floor(k/2)%5;const c=['#b98552','#a9adb5','#dfe8f5','#ffc93c','#5ff0ff'][k];
@@ -242,31 +255,30 @@ function stormNow(){return night()&&day()%2==0}
 function use(){return need(s.up[0])*eff(s.up[1])*(stormNow()?2.2:night()?1.5:1)*(s.t<(s.frost||0)?1.5:1)}
 function ice(x,y,a,l,d){const X=x+Math.cos(a)*l,Y=y+Math.sin(a)*l;let p=`M${x|0} ${y|0}L${X|0} ${Y|0}`;if(d)for(const t of[.4,.75])for(const q of[-.8,.8])p+=ice(x+(X-x)*t,y+(Y-y)*t,a+q,l*.38,d-1);return p}
 $('ice').setAttribute('d',[[0,0,.8],[400,0,2.35],[0,800,-.8],[400,800,-2.35]].map(([x,y,a])=>[-.6,0,.6].map(q=>ice(x,y,a+q,q?65:100,2)).join('')).join(''));
-function house(){const n=Math.min(s.up[0],6),h=$('house');const t=s.up[0],P=[['#a8683f','#7d4628'],['#b9855a','#8f5b36'],['#c0614a','#8e3f2f'],['#9aa7b8','#6f7c8f'],['#d8c9a8','#b4a47e'],['#8f6aa0','#664a78'],['#5f8f78','#3f6a55'],['#c9a24a','#977728']][t%8],R=['#8e3038','#2f5d8a','#3b7a57','#7a3b8a','#a65b1f','#4a4a5e'][t%6],rs=document.documentElement.style;rs.setProperty('--w1',P[0]);rs.setProperty('--w2',P[1]);rs.setProperty('--roof',R);h.classList.toggle('brick',t%2==1);h.classList.toggle('arch',t>=3);$('roof').style.filter='drop-shadow(0 -5px 0 #fff)';h.style.gridTemplateColumns=`repeat(${2+Math.ceil(n/2)},20px)`;h.innerHTML='<i class="win"></i>'.repeat((2+Math.ceil(n/2))*(1+Math.floor((n+1)/2)));$('roof').style.width=h.offsetWidth+36+'px';garland(h,h.offsetWidth+36)}
+function house(){const n=Math.min(s.up[0],6),h=$('house');const t=s.up[0],P=[['#a8683f','#7d4628'],['#b9855a','#8f5b36'],['#c0614a','#8e3f2f'],['#9aa7b8','#6f7c8f'],['#d8c9a8','#b4a47e'],['#8f6aa0','#664a78'],['#5f8f78','#3f6a55'],['#c9a24a','#977728']][t%8],R=['#8e3038','#2f5d8a','#3b7a57','#7a3b8a','#a65b1f','#4a4a5e'][t%6],rs=document.documentElement.style;rs.setProperty('--w1',P[0]);rs.setProperty('--w2',P[1]);rs.setProperty('--roof',R);h.classList.toggle('brick',t%2==1);h.classList.toggle('arch',t>=3);h.style.gridTemplateColumns=`repeat(${2+Math.ceil(n/2)},20px)`;h.innerHTML='<i class="win"></i>'.repeat((2+Math.ceil(n/2))*(1+Math.floor((n+1)/2)));$('roof').style.width=h.offsetWidth+36+'px';garland(h,h.offsetWidth+36);village(t)}
 function garland(h,W){
-const cols=['#ff4d4d','#ffd93d','#5dff7a','#4da6ff','#ff7bf0'];let i=0,out='',lights='';
-const bulb=(x,y)=>{const c=cols[i%5];lights+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${c}" style="color:${c};animation-delay:${(i%4)*.35}s"/>`;i++};
+const cols=['#ff4d4d','#ffd93d','#5dff7a','#4da6ff','#ff7bf0'];let i=0,out='',la='',lb='';
+const bulb=(x,y)=>{const c=cols[i%5],t=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${c}" stroke="${c}" stroke-opacity=".35" stroke-width="4"/>`;if(i%2)lb+=t;else la+=t;i++};
 const line=(x0,y0,x1,y1)=>{const len=Math.hypot(x1-x0,y1-y0),m=Math.max(1,Math.round(len/15));for(let k=0;k<m;k++){const t=(k+.5)/m;bulb(x0+(x1-x0)*t,y0+(y1-y0)*t)}};
 line(0,34,18,0);line(18,0,W-18,0);line(W-18,0,W,34);
 const seg=Math.max(2,Math.round(W/44)),sw=W/seg;let d='';
 for(let s2=0;s2<seg;s2++){const x0=s2*sw,x1=x0+sw;d+=`M${x0} 36Q${x0+sw/2} 56 ${x1} 36`;for(const t of[.2,.4,.6,.8])bulb(x0+sw*t,36+2*t*(1-t)*10)}
-out=`<svg class="gl" width="${W}" height="60" viewBox="0 0 ${W} 60" style="position:absolute;left:-18px;top:-34px;overflow:visible;pointer-events:none"><path d="M0 34L18 0H${W-18}L${W} 34" fill="none" stroke="#1c3a2a" stroke-width="1.2"/><path d="${d}" fill="none" stroke="#1c3a2a" stroke-width="1.2"/>${lights}</svg>`;
+out=`<svg class="gl" width="${W}" height="60" viewBox="0 0 ${W} 60" style="position:absolute;left:-18px;top:-34px;overflow:visible;pointer-events:none"><path d="M-1 32L17 -3H${W-17}L${W+1} 32" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M0 34L18 0H${W-18}L${W} 34" fill="none" stroke="#1c3a2a" stroke-width="1.2"/><path d="${d}" fill="none" stroke="#1c3a2a" stroke-width="1.2"/><g class="ga">${la}</g><g class="gb">${lb}</g></svg>`;
 h.insertAdjacentHTML('beforeend',out+'<i class="lamp" style="left:-30px"></i><i class="lamp" style="right:-30px"></i>')}
 function draw(){
 const [h,p,k]=s.up,storm=stormNow(),dark=night(),burn=use();
 const cold=dark?-25-day()-(storm?10:0):-8-day();
 $('out').textContent=cold+'°';$('merc').style.height=(100+cold*2)+'%';
 $('scene').classList.toggle('night',dark);
-const f=dark?(s.t%70-45)/25:(s.t%70)/45;
-$('orb').style.cssText=`right:auto;left:calc(${f*100}% - ${f*30}px);top:${125-Math.sin(Math.PI*f)*95}px`;
+placeOrb();
 $('frost').style.opacity=Math.min(1,(dark?.65:.25)+(storm?.25:0)+(s.temp<40?.3:0));
 $('rock').hidden=dark||!!round||s.t<(s.block||0);['g','i','b'].forEach(t=>$('rock').classList.toggle('t-'+t,rtype==t));
-$('house').classList.toggle('cold',s.temp<40);$('scene').classList.toggle('clear',dark&&!storm);$('stove').classList.toggle('lit',s.coal>0);
+$('house').classList.toggle('cold',s.temp<40);$('village').classList.toggle('cold',s.temp<40);$('scene').classList.toggle('clear',dark&&!storm);$('stove').classList.toggle('lit',s.coal>0);
 if(wg)wg.gain.value=snd&&run&&!paused?(storm?.12:dark?.05:0):0;
 $('lvl').textContent=`Дом ${h+1}: ${names[Math.min(h,names.length-1)]}`;
 const mr=dark?0:mn(s.up[3]||0),sl=dark&&s.up[3]?' <small style="color:#8fb4ff">😴 спят</small>':'';$('coal').innerHTML=`Уголь: ${Math.floor(s.coal)}`+(mr?` <small style="color:#7dff9a">+${mr}/с</small>`:sl);
 set($('crew'),Array.from({length:dark?0:Math.min(s.up[3]||0,8)},(_,k)=>`<i class="mnr" style="animation-duration:${7+k%3*2}s;animation-delay:-${k*2.3}s">${minerSVG(26)}</i>`).join(''));
-$('score').textContent=`⭐ Очки: ${score()}`;$('best').textContent=`🏆 Рекорд: ${record(score(),'-score')}`;
+$('score').textContent=`⭐ Очки: ${score()}`;$('best').textContent=`🏆 Рекорд: ${rec(score())}`;
 const deg=Math.round(s.temp*.35-10),col=deg<0?'#2f7de1':'#e0342b';
 $('temp').textContent=`В доме: ${deg>0?'+':''}${deg}°`;
 $('temp').style.color=col;
@@ -278,7 +290,7 @@ $('ftxt').textContent=`🔥 ${Math.floor(s.coal)} / ${Math.ceil(target)} угл�
 const rest=Math.ceil((dark?70:45)-s.t%70);
 $('msg').textContent=`${storm?'❄️ Метель':dark?'🌙 Ночь':'☀️ День'} ${day()}: ${rest} с. Расход ${burn.toFixed(1)}/с`;
 $('scene').classList.toggle('storm',storm);
-document.querySelectorAll('.win').forEach(w=>w.style.background=s.temp>35?'#ffbd4a':'#6cc4ff');
+$('house').classList.toggle('chill',s.temp<=35);
 const sp=(c,t)=>`<span style="color:${c}">${t}</span>`;
 set($('tip'),round?(round.tut?sp('#ffd978','Бери все! '):'')+sp('#ffd978','🎯'+round.goal)+' '+sp(round.sum>round.goal?'#ff6b6b':'#7dff9a',round.sum)+' '+sp('#6cc4ff','⏱'+Math.ceil(round.end-s.t)):(dark?sp('#8fb4ff','🌙 Шахта спит'):note||sp('#ffbd4a','Бей!')+' '+sp('#6cc4ff','комбо +'+(combo-1)*10+'%')+({g:' '+sp('#ffd93d','✨×2'),i:' '+sp('#9fe3ff','🧊×1.5'),b:' '+sp('#ff7b5c','💣×2')}[rtype]||'')));
 set($('rock'),pickSVG(k)+'<br>'+hp);
@@ -286,11 +298,15 @@ set($('stove'),stoveSVG(p,72));
 $('roof').classList.toggle('smoke',s.coal>0);
 s.up.forEach((v,i)=>{const b=$('b'+i),c=cost(i,v);b.style.order=-c;b.style.setProperty('--ac',['#e0765c','#ffbd4a','#6cc4ff','#7dff9a'][i]);
 const ic=i==0?'<svg viewBox="0 0 40 40" width="34" height="34"><path d="M4 20L20 6l16 14z" fill="#8e3038"/><rect x="8" y="20" width="24" height="16" fill="#b9855a"/><rect x="17" y="26" width="6" height="10" fill="#4a2616"/><rect x="11" y="23" width="4" height="4" fill="#ffd35c"/></svg>':i==1?stoveSVG(v,34):i==2?pickSVG(v):minerSVG(38);
-const ef=i==0?`дом больше, расход +${Math.round((need(v+1)/need(v)-1)*100)}%`:i==1?`расход −${Math.round((1-eff(v+1)/eff(v))*100)}%`:i==2?`шанс ×2: ${Math.min(50,6*(v+1))}%`:`покроют +${Math.round(50*(.8**v-.8**(v+1)))}% расхода днём`;
+const ef=i==0?`дом больше, расход +${Math.round((need(v+1)/need(v)-1)*100)}%${(v+1)%3==0?' · 🏘 новый дом':''}`:i==1?`расход −${Math.round((1-eff(v+1)/eff(v))*100)}%`:i==2?`шанс ×2: ${Math.min(50,6*(v+1))}%`:`покроют +${Math.round(50*(.8**v-.8**(v+1)))}% расхода днём`;
 set(b,`${ic}<b>${label[i]} ${v+1}</b><small>${ef}</small><div class="cost"><i style="width:${Math.min(100,Math.floor(s.coal/c*20)*5)}%"></i><span>${c} угля</span></div>`);b.classList.toggle('can',s.coal>=c);b.disabled=s.coal<c});
 $('open').classList.toggle('can',s.up.some((v,i)=>s.coal>=cost(i,v)));$('pc').textContent='Уголь: '+Math.floor(s.coal);
 }
 function end(title,text){run=false;$('head').textContent=title;$('text').textContent=text;$('go').textContent='Сыграть ещё';$('cover').hidden=false}
+let lastF=0;
+function placeOrb(){const f=night()?(s.t%70-45)/25:(s.t%70)/45,o=$('orb');o.style.right='auto';o.style.transition=(f<lastF-.3||!o._i)?'none':'left .12s linear,top .12s linear';o._i=1;o.style.left=`calc(${f*100}% - ${f*30}px)`;o.style.top=(125-Math.sin(Math.PI*f)*95)+'px';lastF=f}
+let lastSave=0,dn=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&s.temp>0)save(s)});
 function tick(){
 const now=Date.now(),dt=Math.min((now-last)/1000,.2);last=now;
 if(!run||paused||tstep>0||document.hidden)return;
@@ -303,8 +319,8 @@ if(pm){s.pt=(s.pt||0)+dt;if(s.pt>=2){const g=document.createElement('b');g.class
 const burn=use()*dt;
 if(s.coal>=burn){s.coal-=burn;s.temp=Math.min(100,s.temp+6*dt)}else{s.coal=0;s.temp=Math.max(0,s.temp-11*dt)}
 
-if(s.temp<=0){save(null);end('Дом замёрз',`Очки: ${score()}. Рекорд: ${record(score(),'-score')}. Дней: ${day()}, уровень дома: ${s.up[0]+1}.`)}else{save(s);checkAch()}
-draw();
+if(s.temp<=0){save(null);end('Дом замёрз',`Очки: ${score()}. Рекорд: ${record(score(),'-score')}. Дней: ${day()}, уровень дома: ${s.up[0]+1}.`)}else{if(now-lastSave>2000){save(s);lastSave=now}checkAch()}
+placeOrb();if(++dn%3==0)draw();
 }
 $('rock').onpointerdown=e=>{if(!run)return;const r=$('rock');e.stopPropagation();r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit');navigator.vibrate&&navigator.vibrate(20);sfx('hit');spark();note='';if(!--hp)smash();draw()};
 $('pit').onpointerdown=e=>{e.target.take&&e.target.take()};
