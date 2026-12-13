@@ -209,7 +209,7 @@ else if(r<.75){s.frost=s.t+15;toast('🥶 Лютый мороз! Расход ×
 else{const x=Math.max(10,Math.round(B*20));deal=x;$('deal').textContent=`🛒 Торговец: ${x} угля → ${Math.round(x*2.5)}`;$('deal').hidden=false;clearTimeout(dealT);dealT=setTimeout(()=>{deal=null;$('deal').hidden=true},9000)}}
 $('deal').onclick=()=>{if(deal&&s.coal>=deal){s.coal+=deal*1.5;sfx('win');toast('🛒 Выгодный обмен!')}else toast('Не хватает угля');deal=null;$('deal').hidden=true;clearTimeout(dealT)};
 let tstep=0,tutDone=false;try{tutDone=!!localStorage.getItem(KEY+'-tut')}catch(e){}
-const TT={1:['#pit','👆 Бейте глыбу, чтобы добыть уголь'],2:['#open','Угля хватает! Откройте «Прокачка»'],3:['#b2','Купите кирку: больше угля за осколок'],4:['#pit','🧩 Глыба раскололась! Нажимайте на маленькие кусочки, чтобы набрать ровно число сверху (🎯)']};
+const TT={1:['#pit','👆 Бейте глыбу, чтобы добыть уголь'],2:['#open','Угля хватает! Откройте «Прокачка»'],3:['#b2','Купите кирку: больше угля за осколок'],4:['#pit','Глыба раскололась! Нажимайте на маленькие кусочки, чтобы набрать сумму равную цели']};
 function tutShow(){$('tut').hidden=!tstep;if(tstep)tutPlace()}
 function tutPlace(){if(!tstep)return;if(tstep==3&&$('sheet').hidden)tstep=2;const [sel,txt]=TT[tstep],r=document.querySelector(sel).getBoundingClientRect(),h=$('hole'),t=$('hint'),pd=4;t.textContent=txt;h.style.cssText=`left:${r.left-pd}px;top:${r.top-pd}px;width:${r.width+pd*2}px;height:${r.height+pd*2}px`;t.style.top=Math.max(8,r.top-pd-t.offsetHeight-14)+'px'}
 setInterval(tutPlace,250);
