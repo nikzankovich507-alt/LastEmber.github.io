@@ -134,18 +134,18 @@ html,body{overflow:hidden}body{height:100dvh}
 #hole{position:fixed;border-radius:14px;box-shadow:0 0 0 150vmax #2c3140d9,0 0 0 3px #ffd978,0 0 18px 4px #ffd978;transition:all .25s}
 #hint{position:fixed;left:50%;transform:translateX(-50%);max-width:82%;background:#ffd978;color:#17191f;font-weight:700;padding:10px 14px;border-radius:14px;text-align:center;font-size:15px;box-shadow:0 4px 16px #0008;animation:nod 1s infinite alternate}
 @keyframes nod{to{margin-top:-5px}}
+#hint{pointer-events:auto}
 </style></head><body>
 <div class="row"><span id="lvl"></span><span id="coal"></span></div>
 <div class="row"><span id="temp"></span><span id="left"></span></div>
 <div class="row"><span id="score"></span><span id="best"></span></div>
-<div id="bar"><div id="fill"></div></div>
 <div id="fuel"><i id="ffill"></i><span id="ftxt"></span></div>
 <div id="scene"><svg id="bg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 160L70 70l55 65 70-90 85 100 55-60 65 75v40H0z" fill="#5d769c"/><path d="M195 45l-24 31 15-5 11 9 9-7 13 6zM70 70l-17 21 17-6 14 8z" fill="#fff"/><g fill="#1f4a43" stroke="#fff" stroke-width="1.5"><path id="pine" d="M40 95l18 30H49l19 30H55l17 28H8l17-28H12l19-30h-9z"/><use href="#pine" x="45" y="45" transform="scale(.8)"/><use href="#pine" x="315"/><use href="#pine" x="400" y="40" transform="scale(.8)"/></g><path d="M0 180q60-18 130 0t140 0 130-4v24H0z" fill="#eef5ff"/></svg><div id="aur"></div><div id="orb"></div><div id="therm"><div id="tube"><div id="merc"></div></div><span id="out"></span></div><div id="snow"></div><button id="pbtn" class="ib" style="left:6px">⏸</button><div id="msg"></div><div id="stove"></div><div id="roof"></div><div id="house"></div><div id="crew"></div></div>
 <div id="pit"><div id="tip"></div><button id="rock"></button></div>
 <button id="open">⬆ Прокачка</button>
 <div id="sheet" hidden><div id="back"></div><div id="panel"><div id="phead"><b>Прокачка</b><span id="pc"></span><button id="close">✕</button></div><div id="shop"><button id="b0"></button><button id="b1"></button><button id="b2"></button><button id="b3"></button></div></div></div>
 <svg id="frost" viewBox="0 0 400 800" preserveAspectRatio="none"><path id="ice" fill="none" stroke="#eaf7ff" stroke-width="1.3"/></svg>
-<div id="menu" hidden><div id="mback"></div><div id="mcard"><b>Пауза</b><button id="resume">▶ Продолжить</button><button id="snd"></button><button id="achb">🏆 Достижения</button><button id="restart">↻ Перезапуск</button></div></div>
+<div id="menu" hidden><div id="mback"></div><div id="mcard"><b>Пауза</b><button id="resume">▶ Продолжить</button><button id="snd"></button><button id="achb">🏆 Достижения</button><button id="again">📖 Обучение</button><button id="restart">↻ Перезапуск</button></div></div>
 <div id="tut" hidden><div id="hole"></div><div id="hint"></div></div>
 <button id="deal" hidden></button>
 <div id="toast"></div><div id="sheet2" hidden><div id="back2"></div><div id="panel2"><div id="phead2"><b>Достижения</b><button id="close2">✕</button></div><div id="alist"></div></div></div>
@@ -208,12 +208,22 @@ else if(r<.55){s.block=s.t+10;clearPit();toast('⚠ Обвал! Шахта за�
 else if(r<.75){s.frost=s.t+15;toast('🥶 Лютый мороз! Расход ×1.5 на 15 секунд')}
 else{const x=Math.max(10,Math.round(B*20));deal=x;$('deal').textContent=`🛒 Торговец: ${x} угля → ${Math.round(x*2.5)}`;$('deal').hidden=false;clearTimeout(dealT);dealT=setTimeout(()=>{deal=null;$('deal').hidden=true},9000)}}
 $('deal').onclick=()=>{if(deal&&s.coal>=deal){s.coal+=deal*1.5;sfx('win');toast('🛒 Выгодный обмен!')}else toast('Не хватает угля');deal=null;$('deal').hidden=true;clearTimeout(dealT)};
-let tstep=0,tutDone=false;try{tutDone=!!localStorage.getItem(KEY+'-tut')}catch(e){}
+let tstep=0,tutDone=false,onboard=false;try{tutDone=!!localStorage.getItem(KEY+'-tut');onboard=localStorage.getItem(KEY+'-onb')==='1'}catch(e){}
 const TT={1:['#pit','👆 Бейте глыбу, чтобы добыть уголь'],2:['#open','Угля хватает! Откройте «Прокачка»'],3:['#b2','Купите кирку: шанс двойной добычи'],4:['#pit','Глыба раскололась! Нажимайте на маленькие кусочки, чтобы набрать сумму равную цели']};
 function tutShow(){$('tut').hidden=!tstep;if(tstep)tutPlace()}
-function tutPlace(){if(!tstep)return;if(tstep==3&&$('sheet').hidden)tstep=2;const [sel,txt]=TT[tstep],r=document.querySelector(sel).getBoundingClientRect(),h=$('hole'),t=$('hint'),pd=4;t.textContent=txt;h.style.cssText=`left:${r.left-pd}px;top:${r.top-pd}px;width:${r.width+pd*2}px;height:${r.height+pd*2}px`;t.style.top=Math.max(8,r.top-pd-t.offsetHeight-14)+'px'}
+function tutPlace(){if(!tstep)return;if(tstep==3&&$('sheet').hidden)tstep=2;const [sel,txt]=TT[tstep],r=document.querySelector(sel).getBoundingClientRect(),h=$('hole'),t=$('hint'),pd=4;t.innerHTML=txt+(tstep==9?'<br><small style="opacity:.7">Нажмите, чтобы продолжить</small>':'');h.style.cssText=`left:${r.left-pd}px;top:${r.top-pd}px;width:${r.width+pd*2}px;height:${r.height+pd*2}px`;t.style.top=(r.top<180?r.bottom+pd+14:Math.max(8,r.top-pd-t.offsetHeight-14))+'px'}
 setInterval(tutPlace,250);
-function tutStart(){if(tutDone||s.up[2]>0||(s.rocks||0)>0)return;tstep=1;tutShow()}
+const INFO=[['#b0','🏠 Дом: растёт и красивеет. Чем он больше, тем крупнее числа на осколках и награда, но тем больше он ест угля.'],['#b1','🔥 Печка: чем она лучше, тем меньше угля сгорает и тем дольше хватает запаса.'],['#b3','⛏ Шахтёры: днём сами приносят уголь и покрывают часть расхода. Ночью спят.'],['#fuel','🔥 Шкала топлива: сколько угля у вас и сколько нужно, чтобы дом дожил до утра. Зелёная полоса: хватит.'],['#temp','🌡 Температура в доме: красная значит тепло, синяя холодно. Если она упадёт до −10°, жильцы замёрзнут и игра закончится.'],['#msg','🌙 День и ночь: днём добывайте уголь, ночью шахта закрыта и холоднее. Таймер показывает, сколько осталось.'],['#score','⭐ Очки и рекорд: считаются за добытый уголь и прожитые дни.']];
+let info=[],keep=false,seen=[];try{seen=JSON.parse(localStorage.getItem(KEY+'-seen'))||[]}catch(e){}
+INFO.push(['#b2','⛏ Кирка: даёт шанс двойной добычи с каждого набора.']);
+const tp=k=>INFO.find(x=>x[0]==k);
+const R=['#fuel','#temp','#msg','#score','#b2','#b1','#b0','#b3'].map(tp);
+const HINTS=[['gauges',()=>(s.score||0)>0&&!round,['#fuel','#temp'],0],['dusk',()=>!night()&&s.t%70>=30&&day()==1,['#msg'],0],['stove',()=>tutDone&&s.up[1]==0&&s.coal>=cost(1,0)&&!round,['#b1'],1],['house',()=>tutDone&&s.up[0]==0&&s.coal>=cost(0,0)&&!round,['#b0'],1],['miners',()=>tutDone&&s.up[3]==0&&s.coal>=cost(3,0)&&!round,['#b3'],1],['day2',()=>day()>=2,['#score'],0]];
+function checkHints(){if(!onboard)return;if(HINTS.every(h=>seen.includes(h[0]))){onboard=false;try{localStorage.removeItem(KEY+'-onb')}catch(e){}return}for(const [id,c,sels,k] of HINTS)if(!seen.includes(id)&&c()){seen.push(id);try{localStorage.setItem(KEY+'-seen',JSON.stringify(seen))}catch(e){}info=sels.map(tp);keep=!!k;infoNext();return}}
+function infoNext(){if(!info.length){tstep=0;$('sheet').hidden=!keep;keep=false;tutShow();return}const [sel,txt]=info.shift();$('sheet').hidden=!/^#b\d$/.test(sel);TT[9]=[sel,txt];tstep=9;tutShow()}
+$('hint').onclick=()=>{if(tstep==9)infoNext()};
+$('again').onclick=()=>{pauseOff();info=R.slice();infoNext()};
+function tutStart(){if(tutDone||s.up[2]>0||(s.rocks||0)>0)return;try{localStorage.setItem(KEY+'-onb','1')}catch(e){}onboard=true;tstep=1;tutShow()}
 function minerSVG(w){return `<svg viewBox="0 0 36 40" width="${w}" height="${Math.round(w*1.11)}"><circle class="lamp2" cx="16" cy="8" r="6" fill="#fff6c0" opacity=".45"/><rect x="10" y="26" width="5" height="13" rx="2" fill="#2b2f3a"/><rect x="17" y="26" width="5" height="13" rx="2" fill="#2b2f3a"/><rect x="7" y="22" width="18" height="12" rx="5" fill="#d86a2a"/><rect x="7" y="28" width="18" height="2.5" fill="#ffe27a"/><path d="M25 34L30 17" stroke="#8a5a32" stroke-width="2.4" stroke-linecap="round"/><path d="M24 17q6-7 11 0" stroke="#c5ccda" stroke-width="2.8" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="19" rx="6.5" ry="6" fill="#f2c9a0"/><path d="M9.5 20q6.5 13 13 0q-6.5 3.5-13 0z" fill="#8a4f2a"/><circle cx="13.5" cy="17.5" r="1" fill="#222"/><circle cx="18.5" cy="17.5" r="1" fill="#222"/><path d="M8 15a8 8 0 0116 0z" fill="#ffc93c"/><rect x="6" y="14" width="20" height="3" rx="1.5" fill="#e0a31a"/><circle cx="16" cy="9" r="2.3" fill="#fffbe0"/></svg>`}
 function set(el,h){if(el._h!==h)el.innerHTML=el._h=h}
 function pickSVG(k){const hue=Math.floor(k/10)*90;k=Math.floor(k/2)%5;const c=['#b98552','#a9adb5','#dfe8f5','#ffc93c','#5ff0ff'][k];
@@ -265,7 +275,7 @@ const b0=need(h)*eff(p),m=day()%2==0?2.2:1.5,dr=dark?0:45-s.t%70,nr=dark?70-s.t%
 $('left').textContent=ok?'✔ До утра хватит':`⚠ Не хватает ${Math.ceil(target-s.coal)}`;$('left').style.color=col2;
 $('ffill').style.cssText=`width:${Math.min(100,s.coal/target*100)}%;background:${col2}`;
 $('ftxt').textContent=`🔥 ${Math.floor(s.coal)} / ${Math.ceil(target)} угля до утра`;
-$('fill').style.cssText=`width:${s.temp}%;background:${deg<0?'#6cc4ff':'#ff6a4d'}`;
+
 const rest=Math.ceil((dark?70:45)-s.t%70);
 $('msg').textContent=`${storm?'❄️ Метель':dark?'🌙 Ночь':'☀️ День'} ${day()}: ${rest} с. Расход ${burn.toFixed(1)}/с`;
 $('scene').classList.toggle('storm',storm);
@@ -288,7 +298,7 @@ if(!run||paused||tstep>0||document.hidden)return;
 const was=night();s.t+=dt;
 if(!was&&night()){clearPit();sfx('night')}if(was&&!night())sfx('dawn');
 if(round&&s.t>round.end)finish(false,'Не успели!');
-events();if(!tutDone&&!tstep&&s.up[2]==0&&s.coal>=cost(2,0)){tstep=2;tutShow()}
+events();if(!tutDone&&!tstep&&s.up[2]==0&&s.coal>=cost(2,0)){tstep=2;tutShow()}if(!tstep)checkHints();
 const pm=night()?0:mn(s.up[3]||0)*dt;s.coal+=pm;s.score=(s.score||0)+pm;
 if(pm){s.pt=(s.pt||0)+dt;if(s.pt>=2){const g=document.createElement('b');g.className='pop';g.textContent='⛏ +'+Math.max(1,Math.round(pm/dt*s.pt));g.style.cssText=`left:${30+Math.random()*35}%;top:55%;color:#7dff9a;text-shadow:0 1px 3px #000;z-index:3`;$('scene').append(g);setTimeout(()=>g.remove(),700);s.pt=0}}
 const burn=use()*dt;
