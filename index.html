@@ -113,18 +113,36 @@ html,body{overflow:hidden}body{height:100dvh}
 #mcard{position:relative;background:#1d3354;border-radius:18px;padding:16px;width:min(300px,86%);display:flex;flex-direction:column;gap:10px;text-align:center;font-size:20px}
 #mcard button{background:#35557f;padding:13px;font-size:16px;border-bottom:3px solid #0006}#restart.sure{background:#b3362c}
 #tip{z-index:3}
+.win:nth-child(odd)::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#2a1a10 2.6px,transparent 3px),radial-gradient(ellipse at 50% 100%,#2a1a10 5px,transparent 5.5px)}
+@keyframes shiver{50%{transform:translateX(1.5px)}}
+#house.cold .win:nth-child(odd)::before{animation:shiver .2s infinite}
+.t-g{background:linear-gradient(135deg,#fff3b0,#e8a012 55%,#7a5200)!important}
+.t-i{background:linear-gradient(135deg,#e8fbff,#6cc4ff 50%,#2a6a9a)!important}
+.t-b{background:linear-gradient(135deg,#ff9b6b,#c0341d 50%,#5a0f08)!important;animation:pls .5s infinite alternate}
+@keyframes pls{to{scale:1.07}}
+.sp{position:absolute;left:50%;top:60%;width:5px;height:5px;border-radius:50%;background:#ffd35c;pointer-events:none;animation:spk .5s forwards;z-index:2}
+@keyframes spk{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+#aur{position:absolute;inset:0 0 40% 0;opacity:0;transition:opacity 3s;background:linear-gradient(100deg,transparent 10%,#5dffb066 30%,#6a7dff55 55%,#ff7bf044 75%,transparent 90%);filter:blur(10px);animation:aur 8s ease-in-out infinite alternate;pointer-events:none}
+#scene.clear #aur{opacity:1}
+@keyframes aur{to{transform:translateX(24px) skewX(8deg)}}
+#stove.lit{filter:drop-shadow(0 0 10px #ff8a1fcc)}
+#stove path[fill="#ff8a1f"]{animation:fl .35s infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+@keyframes fl{to{transform:scaleY(1.25)}}
+#deal{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:12;background:#7dff9a;color:#17191f;font-weight:700;padding:12px 18px;border-radius:14px;box-shadow:0 4px 16px #000a}#deal[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){#aur,.t-b,#stove path{animation:none!important}}
 </style></head><body>
 <div class="row"><span id="lvl"></span><span id="coal"></span></div>
 <div class="row"><span id="temp"></span><span id="left"></span></div>
 <div class="row"><span id="score"></span><span id="best"></span></div>
 <div id="bar"><div id="fill"></div></div>
 <div id="fuel"><i id="ffill"></i><span id="ftxt"></span></div>
-<div id="scene"><svg id="bg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 160L70 70l55 65 70-90 85 100 55-60 65 75v40H0z" fill="#5d769c"/><path d="M195 45l-24 31 15-5 11 9 9-7 13 6zM70 70l-17 21 17-6 14 8z" fill="#fff"/><g fill="#1f4a43" stroke="#fff" stroke-width="1.5"><path id="pine" d="M40 95l18 30H49l19 30H55l17 28H8l17-28H12l19-30h-9z"/><use href="#pine" x="45" y="45" transform="scale(.8)"/><use href="#pine" x="315"/><use href="#pine" x="400" y="40" transform="scale(.8)"/></g><path d="M0 180q60-18 130 0t140 0 130-4v24H0z" fill="#eef5ff"/></svg><div id="orb"></div><div id="therm"><div id="tube"><div id="merc"></div></div><span id="out"></span></div><div id="snow"></div><button id="pbtn" class="ib" style="left:6px">⏸</button><div id="msg"></div><div id="stove"></div><div id="roof"></div><div id="house"></div><div id="crew"></div></div>
+<div id="scene"><svg id="bg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 160L70 70l55 65 70-90 85 100 55-60 65 75v40H0z" fill="#5d769c"/><path d="M195 45l-24 31 15-5 11 9 9-7 13 6zM70 70l-17 21 17-6 14 8z" fill="#fff"/><g fill="#1f4a43" stroke="#fff" stroke-width="1.5"><path id="pine" d="M40 95l18 30H49l19 30H55l17 28H8l17-28H12l19-30h-9z"/><use href="#pine" x="45" y="45" transform="scale(.8)"/><use href="#pine" x="315"/><use href="#pine" x="400" y="40" transform="scale(.8)"/></g><path d="M0 180q60-18 130 0t140 0 130-4v24H0z" fill="#eef5ff"/></svg><div id="aur"></div><div id="orb"></div><div id="therm"><div id="tube"><div id="merc"></div></div><span id="out"></span></div><div id="snow"></div><button id="pbtn" class="ib" style="left:6px">⏸</button><div id="msg"></div><div id="stove"></div><div id="roof"></div><div id="house"></div><div id="crew"></div></div>
 <div id="pit"><div id="tip"></div><button id="rock"></button></div>
 <button id="open">⬆ Прокачка</button>
 <div id="sheet" hidden><div id="back"></div><div id="panel"><div id="phead"><b>Прокачка</b><span id="pc"></span><button id="close">✕</button></div><div id="shop"><button id="b0"></button><button id="b1"></button><button id="b2"></button><button id="b3"></button></div></div></div>
 <svg id="frost" viewBox="0 0 400 800" preserveAspectRatio="none"><path id="ice" fill="none" stroke="#eaf7ff" stroke-width="1.3"/></svg>
 <div id="menu" hidden><div id="mback"></div><div id="mcard"><b>Пауза</b><button id="resume">▶ Продолжить</button><button id="snd"></button><button id="achb">🏆 Достижения</button><button id="restart">↻ Перезапуск</button></div></div>
+<button id="deal" hidden></button>
 <div id="toast"></div><div id="sheet2" hidden><div id="back2"></div><div id="panel2"><div id="phead2"><b>Достижения</b><button id="close2">✕</button></div><div id="alist"></div></div></div>
 <div id="cover"><h1 id="head">Last Ember</h1><p id="text">Днём разбивайте уголь и набирайте нужную сумму из осколков. Ночью не дайте дому замёрзнуть.</p><button id="go">Играть</button></div>
 <script>
@@ -141,9 +159,10 @@ const cost=(i,v)=>Math.round([200*1.6**v,80*1.5**v,70*1.5**v,400*1.7**v][i]/10)*
 const label=['Дом','Печка','Кирка','Шахтёры'];
 let s,run=false,last,combo=1,hp=5;
 let round=null,note='';
-function clearPit(){document.querySelectorAll('.bit,.pop').forEach(e=>e.remove());$('rock').hidden=false;hp=3;round=null;note=''}
+function clearPit(){document.querySelectorAll('.bit,.pop').forEach(e=>e.remove());$('rock').hidden=false;rtype=pickType();hp=rtype=='i'?6:3;round=null;note=''}
+let rtype='n';function pickType(){if((typeof s=='object'&&s&&s.rocks||0)<3)return 'n';const r=Math.random();return r<.15?'g':r<.3?'i':r<.4?'b':'n'}
 function finish(ok,why){
-const n=ok?round.goal*pick(s.up[2])*combo*(round.gold?2:1):0;
+const n=ok?Math.round(round.goal*pick(s.up[2])*combo*(round.gold?2:1)*(round.mult||1)):0;
 s.coal+=n;s.score=(s.score||0)+n;sfx(ok?'win':'fail');vib(ok?[30,40,30]:80);combo=ok?Math.min(5,combo+1):1;const lastTut=round.tut&&s.rocks==3;clearPit();note=(ok?`<span style="color:#7dff9a">Точно! +${n}</span>`:`<span style="color:#ff6b6b">${why}</span>`)+(lastTut?'<br><span style="color:#ffd978;font-size:15px">Учёба пройдена! Теперь берите только нужные</span>':'');
 }
 function smash(){
@@ -152,7 +171,7 @@ const w=Array.from({length:count},()=>1+Math.floor(Math.random()*max));
 const order=w.map((_,i)=>i).sort(()=>Math.random()-.5);
 const goal=order.slice(0,tut?count:L<2?3:4).reduce((a,i)=>a+w[i],0);
 const gold=Math.floor(Math.random()*count);
-round={goal,tut,sum:0,gold:false,end:s.t+(tut?14:9-L*.6)};$('rock').hidden=true;
+round={goal,tut,mult:tut?1:{n:1,g:3,i:1.5,b:2.5}[rtype],sum:0,gold:false,end:s.t+(tut?14:(9-L*.6)*(rtype=='b'?.55:1))};$('rock').hidden=true;
 w.forEach((v,i)=>{const b=document.createElement('i');b.className='bit'+(i==gold?' gold':'');b.textContent=v;
 b.style.left=(i%5*19+3+Math.random()*4)+'%';b.style.top=(34+Math.floor(i/5)*70+Math.random()*24)+'px';
 b.take=()=>{if(!run||!round)return;const on=b.classList.toggle('sel');round.sum+=on?v:-v;sfx(on?'pick':'unpick',Math.min(1,round.sum/round.goal));if(i==gold)round.gold=on;
@@ -170,11 +189,20 @@ let paused=false,rt;
 const sndLabel=()=>$('snd').textContent=snd?'🔊 Звук: вкл':'🔇 Звук: выкл';sndLabel();
 $('snd').onclick=()=>{snd=!snd;try{localStorage.setItem(KEY+'-snd',snd?1:0)}catch(e){}sndLabel()};
 function pauseOff(){paused=false;$('menu').hidden=true}
-$('pbtn').onclick=()=>{if(run){paused=true;$('menu').hidden=false}};
+$('pbtn').onclick=()=>{if(run){paused=true;if(wg)wg.gain.value=0;$('menu').hidden=false}};
 $('resume').onclick=$('mback').onclick=pauseOff;
 $('restart').onclick=()=>{const b=$('restart');if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Точно? Прогресс сотрётся';clearTimeout(rt);rt=setTimeout(()=>{b.classList.remove('sure');b.textContent='↻ Перезапуск'},3500);return}b.classList.remove('sure');b.textContent='↻ Перезапуск';save(null);pauseOff();$('go').onclick()};
 $('achb').onclick=()=>{$('alist').innerHTML=ACH.map(([id,t])=>`<div class="ar${got.includes(id)?' on':''}">${got.includes(id)?'🏆':'🔒'} ${t}</div>`).join('');$('sheet2').hidden=false};
 $('back2').onclick=$('close2').onclick=()=>$('sheet2').hidden=true;
+let wg=null,deal=null,dealT=null;
+function windInit(){if(!ac||wg)return;const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const src=ac.createBufferSource();src.buffer=b;src.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=500;wg=ac.createGain();wg.gain.value=0;src.connect(f);f.connect(wg);wg.connect(ac.destination);src.start()}
+function spark(){const p=$('pit');for(let i=0;i<7;i++){const e=document.createElement('i');e.className='sp';e.style.cssText=`--dx:${(Math.random()-.5)*110}px;--dy:${-20-Math.random()*60}px`;p.append(e);setTimeout(()=>e.remove(),500)}}
+function events(){if(night()||s.t<(s.nextEv||55)||deal)return;s.nextEv=s.t+45+Math.random()*35;const r=Math.random(),B=need(s.up[0])*eff(s.up[1]);
+if(r<.3){const n=Math.round(15+B*12);s.coal+=n;toast('🎁 Соседи принесли уголь: +'+n)}
+else if(r<.55){s.block=s.t+10;clearPit();toast('⚠ Обвал! Шахта закрыта на 10 секунд')}
+else if(r<.75){s.frost=s.t+15;toast('🥶 Лютый мороз! Расход ×1.5 на 15 секунд')}
+else{const x=Math.max(10,Math.round(B*20));deal=x;$('deal').textContent=`🛒 Торговец: ${x} угля → ${Math.round(x*2.5)}`;$('deal').hidden=false;clearTimeout(dealT);dealT=setTimeout(()=>{deal=null;$('deal').hidden=true},9000)}}
+$('deal').onclick=()=>{if(deal&&s.coal>=deal){s.coal+=deal*1.5;sfx('win');toast('🛒 Выгодный обмен!')}else toast('Не хватает угля');deal=null;$('deal').hidden=true;clearTimeout(dealT)};
 function minerSVG(w){return `<svg viewBox="0 0 36 40" width="${w}" height="${Math.round(w*1.11)}"><circle class="lamp2" cx="16" cy="8" r="6" fill="#fff6c0" opacity=".45"/><rect x="10" y="26" width="5" height="13" rx="2" fill="#2b2f3a"/><rect x="17" y="26" width="5" height="13" rx="2" fill="#2b2f3a"/><rect x="7" y="22" width="18" height="12" rx="5" fill="#d86a2a"/><rect x="7" y="28" width="18" height="2.5" fill="#ffe27a"/><path d="M25 34L30 17" stroke="#8a5a32" stroke-width="2.4" stroke-linecap="round"/><path d="M24 17q6-7 11 0" stroke="#c5ccda" stroke-width="2.8" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="19" rx="6.5" ry="6" fill="#f2c9a0"/><path d="M9.5 20q6.5 13 13 0q-6.5 3.5-13 0z" fill="#8a4f2a"/><circle cx="13.5" cy="17.5" r="1" fill="#222"/><circle cx="18.5" cy="17.5" r="1" fill="#222"/><path d="M8 15a8 8 0 0116 0z" fill="#ffc93c"/><rect x="6" y="14" width="20" height="3" rx="1.5" fill="#e0a31a"/><circle cx="16" cy="9" r="2.3" fill="#fffbe0"/></svg>`}
 function set(el,h){if(el._h!==h)el.innerHTML=el._h=h}
 function pickSVG(k){const hue=Math.floor(k/10)*90;k=Math.floor(k/2)%5;const c=['#b98552','#a9adb5','#dfe8f5','#ffc93c','#5ff0ff'][k];
@@ -191,7 +219,7 @@ function reset(){combo=1;clearPit();s={coal:15,temp:80,up:[0,0,0,0],t:0,final:fa
 function night(){return s.t%70>=45}
 function day(){return Math.floor(s.t/70)+1}
 function stormNow(){return night()&&day()%2==0}
-function use(){return need(s.up[0])*eff(s.up[1])*(stormNow()?2.2:night()?1.5:1)}
+function use(){return need(s.up[0])*eff(s.up[1])*(stormNow()?2.2:night()?1.5:1)*(s.t<(s.frost||0)?1.5:1)}
 function ice(x,y,a,l,d){const X=x+Math.cos(a)*l,Y=y+Math.sin(a)*l;let p=`M${x|0} ${y|0}L${X|0} ${Y|0}`;if(d)for(const t of[.4,.75])for(const q of[-.8,.8])p+=ice(x+(X-x)*t,y+(Y-y)*t,a+q,l*.38,d-1);return p}
 $('ice').setAttribute('d',[[0,0,.8],[400,0,2.35],[0,800,-.8],[400,800,-2.35]].map(([x,y,a])=>[-.6,0,.6].map(q=>ice(x,y,a+q,q?65:100,2)).join('')).join(''));
 function house(){const n=Math.min(s.up[0],6),h=$('house');const t=s.up[0],P=[['#a8683f','#7d4628'],['#b9855a','#8f5b36'],['#c0614a','#8e3f2f'],['#9aa7b8','#6f7c8f'],['#d8c9a8','#b4a47e'],['#8f6aa0','#664a78'],['#5f8f78','#3f6a55'],['#c9a24a','#977728']][t%8],R=['#8e3038','#2f5d8a','#3b7a57','#7a3b8a','#a65b1f','#4a4a5e'][t%6],rs=document.documentElement.style;rs.setProperty('--w1',P[0]);rs.setProperty('--w2',P[1]);rs.setProperty('--roof',R);h.classList.toggle('brick',t%2==1);h.classList.toggle('arch',t>=3);$('roof').style.filter='drop-shadow(0 -5px 0 #fff)';h.style.gridTemplateColumns=`repeat(${2+Math.ceil(n/2)},20px)`;h.innerHTML='<i class="win"></i>'.repeat((2+Math.ceil(n/2))*(1+Math.floor((n+1)/2)));$('roof').style.width=h.offsetWidth+36+'px';garland(h,h.offsetWidth+36)}
@@ -212,7 +240,9 @@ $('scene').classList.toggle('night',dark);
 const f=dark?(s.t%70-45)/25:(s.t%70)/45;
 $('orb').style.cssText=`right:auto;left:calc(${f*100}% - ${f*30}px);top:${125-Math.sin(Math.PI*f)*95}px`;
 $('frost').style.opacity=Math.min(1,(dark?.65:.25)+(storm?.25:0)+(s.temp<40?.3:0));
-$('rock').hidden=dark||!!round;
+$('rock').hidden=dark||!!round||s.t<(s.block||0);['g','i','b'].forEach(t=>$('rock').classList.toggle('t-'+t,rtype==t));
+$('house').classList.toggle('cold',s.temp<40);$('scene').classList.toggle('clear',dark&&!storm);$('stove').classList.toggle('lit',s.coal>0);
+if(wg)wg.gain.value=snd&&run&&!paused?(storm?.12:dark?.05:0):0;
 $('lvl').textContent=`Дом ${h+1}: ${names[Math.min(h,names.length-1)]}`;
 const mr=mn(s.up[3]||0);$('coal').innerHTML=`Уголь: ${Math.floor(s.coal)}`+(mr?` <small style="color:#7dff9a">+${mr}/с</small>`:'');
 set($('crew'),Array.from({length:Math.min(s.up[3]||0,8)},(_,k)=>`<i class="mnr" style="animation-duration:${7+k%3*2}s;animation-delay:-${k*2.3}s">${minerSVG(26)}</i>`).join(''));
@@ -230,7 +260,7 @@ $('msg').textContent=`${storm?'❄️ Метель':dark?'🌙 Ночь':'☀️
 $('scene').classList.toggle('storm',storm);
 document.querySelectorAll('.win').forEach(w=>w.style.background=s.temp>35?'#ffbd4a':'#6cc4ff');
 const sp=(c,t)=>`<span style="color:${c}">${t}</span>`;
-set($('tip'),round?(round.tut?sp('#ffd978','Бери все! '):'')+sp('#ffd978','🎯'+round.goal)+' '+sp(round.sum>round.goal?'#ff6b6b':'#7dff9a',round.sum)+' '+sp('#6cc4ff','⏱'+Math.ceil(round.end-s.t)):(dark?sp('#8fb4ff','🌙 Шахта спит'):note||sp('#ffbd4a','Бей!')+' '+sp('#6cc4ff','×'+combo)));
+set($('tip'),round?(round.tut?sp('#ffd978','Бери все! '):'')+sp('#ffd978','🎯'+round.goal)+' '+sp(round.sum>round.goal?'#ff6b6b':'#7dff9a',round.sum)+' '+sp('#6cc4ff','⏱'+Math.ceil(round.end-s.t)):(dark?sp('#8fb4ff','🌙 Шахта спит'):note||sp('#ffbd4a','Бей!')+' '+sp('#6cc4ff','×'+combo)+({g:' '+sp('#ffd93d','✨×3'),i:' '+sp('#9fe3ff','🧊×1.5'),b:' '+sp('#ff7b5c','💣×2.5')}[rtype]||'')));
 set($('rock'),pickSVG(k)+'<br>'+hp);
 set($('stove'),stoveSVG(p,72));
 $('roof').classList.toggle('smoke',s.coal>0);
@@ -247,6 +277,7 @@ if(!run||paused||document.hidden)return;
 const was=night();s.t+=dt;
 if(!was&&night()){clearPit();sfx('night')}if(was&&!night())sfx('dawn');
 if(round&&s.t>round.end)finish(false,'Не успели!');
+events();
 const pm=mn(s.up[3]||0)*dt;s.coal+=pm;s.score=(s.score||0)+pm;
 if(pm){s.pt=(s.pt||0)+dt;if(s.pt>=2){const g=document.createElement('b');g.className='pop';g.textContent='⛏ +'+Math.max(1,Math.round(pm/dt*s.pt));g.style.cssText=`left:${30+Math.random()*35}%;top:55%;color:#7dff9a;text-shadow:0 1px 3px #000;z-index:3`;$('scene').append(g);setTimeout(()=>g.remove(),700);s.pt=0}}
 const burn=use()*dt;
@@ -255,11 +286,11 @@ if(s.coal>=burn){s.coal-=burn;s.temp=Math.min(100,s.temp+6*dt)}else{s.coal=0;s.t
 if(s.temp<=0){save(null);end('Дом замёрз',`Очки: ${score()}. Рекорд: ${record(score(),'-score')}. Дней: ${day()}, уровень дома: ${s.up[0]+1}.`)}else{save(s);checkAch()}
 draw();
 }
-$('rock').onpointerdown=e=>{if(!run)return;const r=$('rock');e.stopPropagation();r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit');navigator.vibrate&&navigator.vibrate(20);sfx('hit');note='';if(!--hp)smash();draw()};
+$('rock').onpointerdown=e=>{if(!run)return;const r=$('rock');e.stopPropagation();r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit');navigator.vibrate&&navigator.vibrate(20);sfx('hit');spark();note='';if(!--hp)smash();draw()};
 $('pit').onpointerdown=e=>{e.target.take&&e.target.take()};
 $('open').onclick=()=>$('sheet').hidden=false;
 $('back').onclick=$('close').onclick=()=>$('sheet').hidden=true;
 [0,1,2,3].forEach(i=>$('b'+i).onclick=()=>{const c=cost(i,s.up[i]);if(run&&c&&s.coal>=c){s.coal-=c;s.up[i]++;sfx('up');if(!i)house();draw()}});
-$('go').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}reset();s=load()||s;s.up[3]=s.up[3]||0;$('sheet').hidden=true;$('cover').hidden=true;house();draw();last=Date.now();run=true};
+$('go').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();windInit()}catch(e){}reset();s=load()||s;s.up[3]=s.up[3]||0;$('sheet').hidden=true;$('cover').hidden=true;house();draw();last=Date.now();run=true};
 reset();house();draw();if(load())$('go').textContent='Продолжить';setInterval(tick,100);
 </script></body></html>
