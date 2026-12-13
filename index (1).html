@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Last Ember</title>
+<meta name="claude:search" content="Last Ember, простая игра для телефона: добывайте уголь тапами, топите печь и не дайте жильцам замёрзнуть. Прокачивайте дом, печку и кирку, переживайте метели. Зимняя ночная сцена с растущим домом.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap');
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#1d3354;--ink:#f2f6ff;--panel:#2b476f;--warm:#ffbd4a;--coal:#17191f}
+*{box-sizing:inherit;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px Rubik,system-ui,sans-serif;display:flex;flex-direction:column;max-width:460px;margin:auto;padding:10px;gap:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.row{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+#bar{height:12px;background:var(--panel);border-radius:6px;overflow:hidden}
+#fill{height:100%}
+#scene{flex:1;min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:14px solid #e8f0fb;position:relative}
+#msg{position:absolute;top:0;text-align:center}
+.storm{background:#586f8f!important}
+#roof{border:solid transparent;border-width:0 18px 28px;border-bottom-color:#e8f0fb}
+#house{background:#8a4f3d;padding:6px;display:grid;gap:5px}
+.win{width:20px;height:18px;border-radius:2px}
+button{font:inherit;color:inherit;border:0;border-radius:12px;cursor:pointer}
+#pit{position:relative;height:176px;flex:none;background:#3a2f2b;border-radius:14px;overflow:hidden;touch-action:none}
+#tip{position:absolute;top:4px;width:100%;text-align:center;font-weight:700;font-size:20px;line-height:1.15;text-shadow:0 2px 4px #000;pointer-events:none}
+#rock{position:absolute;left:50%;top:60%;width:130px;height:112px;margin:-56px 0 0 -65px;border-radius:0;background:linear-gradient(135deg,#59616f,#17191f 45%,#333945 60%,#0c0d10);clip-path:polygon(28% 2%,68% 0,96% 28%,100% 70%,74% 100%,26% 96%,0 68%,6% 26%);font-size:28px;font-weight:700}
+#rock.hit{animation:hit .15s}
+@keyframes hit{50%{transform:scale(.88) rotate(5deg);filter:brightness(1.8)}}
+.bit{position:absolute;width:46px;height:42px;background:linear-gradient(135deg,#6a7385,#14161b 55%);clip-path:polygon(25% 0,85% 8%,100% 65%,60% 100%,5% 80%,0 30%);animation:fly .3s ease-out;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:18px;text-shadow:0 1px 3px #000}
+#stove{position:absolute;right:0;bottom:0;pointer-events:none}
+.bit.gold{background:linear-gradient(135deg,#fff3b0,#e8a012 60%)}
+@keyframes fly{from{left:50%;top:50%;transform:scale(.3)}}
+@keyframes fade{to{opacity:.15}}
+.pop{position:absolute;font-weight:700;color:#ffd978;pointer-events:none;animation:up .6s forwards}
+@keyframes up{to{transform:translateY(-34px);opacity:0}}
+#snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 2px,transparent 3px),radial-gradient(#fff9 1px,transparent 2px);background-size:90px 90px,50px 50px;animation:snow 6s linear infinite}
+.storm #snow{animation-duration:1.2s}
+@keyframes snow{to{background-position:90px 180px,-50px 150px}}
+#roof{position:relative}
+#roof::before{content:'';position:absolute;left:60%;top:-4px;width:11px;height:18px;background:#6b3b2d}
+#roof.smoke::after{content:'';position:absolute;left:60%;top:-18px;width:13px;height:13px;border-radius:50%;background:#cfd6e4;animation:puff 1.4s infinite}
+@keyframes puff{to{transform:translate(18px,-34px) scale(2.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){#snow,#roof::after{animation:none!important}}
+#shop{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+#shop button{background:linear-gradient(#35557f,#243d63);padding:7px 5px 8px;font-size:12px;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:2px;border-top:3px solid var(--ac);box-shadow:0 3px 0 #0006}
+#shop b{font-size:13px}#shop small{font-size:11px;color:#bcd0f0}
+.cost{width:100%;height:16px;border-radius:8px;background:#0d1a33;position:relative;overflow:hidden;margin-top:3px}.cost i{position:absolute;inset:0 auto 0 0;background:var(--ac);opacity:.55}.cost span{position:relative;font-weight:700;font-size:12px;line-height:16px}
+#shop button.can{animation:glow 1.2s infinite}@keyframes glow{50%{box-shadow:0 0 12px var(--ac),0 3px 0 #0006}}
+#shop button:disabled{opacity:.5}
+#cover{position:fixed;inset:0;background:#1d3354f2;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:16px}
+#cover[hidden]{display:none}
+#go{background:var(--warm);color:var(--coal);font-weight:700;padding:14px 32px}
+#scene{min-height:150px;border-radius:14px;overflow:hidden;background:linear-gradient(#6fa8dc,#d6ecfa)}
+#scene.night{background:linear-gradient(#070d24,#243a66)}
+#scene.storm{background:linear-gradient(#27344c,#7f93ad)!important}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+#orb{position:absolute;right:20px;top:26px;width:30px;height:30px;border-radius:50%;background:#ffe27a;box-shadow:0 0 24px #ffe27a}
+.night #orb{background:transparent;box-shadow:inset -9px 5px 0 #eef3ff}
+#msg{width:100%;padding:3px 8px;font-size:13px;font-weight:700;background:#0d1a33aa;z-index:1}
+#roof{border-bottom-color:#8e3038;border-width:0 18px 34px;filter:drop-shadow(0 -5px 0 #fff)}
+#house{position:relative;background:repeating-linear-gradient(#a8683f 0 8px,#7d4628 8px 11px);padding:8px;box-shadow:0 0 0 2px #5a301c}
+#house::after{content:'';grid-column:1/-1;justify-self:center;width:20px;height:28px;margin-bottom:-8px;border-radius:10px 10px 0 0;background:radial-gradient(circle at 75% 55%,#ffd35c 2px,#4a2616 3px)}
+.win{position:relative;border:2px solid #f6e6c8;box-shadow:0 0 9px #ffbd4a99}
+.win::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 7px,#f6e6c8 7px 9px,transparent 9px),linear-gradient(transparent 6px,#f6e6c8 6px 8px,transparent 8px)}
+#therm{position:absolute;left:8px;bottom:6px;text-align:center;font-weight:700;font-size:13px;color:#10213f;background:#fffc;border-radius:12px;padding:6px}
+#tube{width:10px;height:70px;margin:auto;border:2px solid #10213f;border-radius:6px;display:flex;align-items:flex-end}
+#merc{width:100%;background:#2f7de1}
+#frost{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;transition:opacity 2s;box-shadow:inset 0 0 45px 8px #dff2ff}
+.bit.sel{background:#e8641a;scale:.85}
+#home{position:absolute;right:8px;bottom:80px;z-index:1;text-align:center;font-weight:700;font-size:13px;color:#10213f;background:#fffc;border-radius:12px;padding:5px}
+#htube{width:10px;height:48px;margin:auto;border:2px solid #10213f;border-radius:6px;display:flex;align-items:flex-end}
+#hmerc{width:100%}
+#cover{z-index:20}
+.gl circle{animation:tw 1.4s infinite;filter:drop-shadow(0 0 4px currentColor)}
+@keyframes tw{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.gl circle{animation:none}}
+.row{font-size:17px;text-shadow:0 2px 4px #000}
+#lvl{color:#ffd978}#coal{color:#ffbd4a}#left{color:#6cc4ff}#score{color:#ffd978}#best{color:#7dff9a}
+#msg{font-size:15px;color:#ffe9a8;text-shadow:0 2px 4px #000}
+#roof{border-bottom-color:var(--roof,#8e3038)}
+#house{background:repeating-linear-gradient(var(--w1,#a8683f) 0 8px,var(--w2,#7d4628) 8px 11px)}
+#house.brick{background:repeating-linear-gradient(90deg,transparent 0 17px,#0003 17px 18px),repeating-linear-gradient(var(--w1) 0 9px,var(--w2) 9px 10px)}
+#house.arch .win{border-radius:10px 10px 2px 2px}
+.lamp{position:absolute;bottom:-4px;width:4px;height:40px;background:#222}
+.lamp::before{content:'';position:absolute;left:-5px;top:-6px;width:14px;height:14px;border-radius:50%;background:#ffe27a;box-shadow:0 0 14px 6px #ffd35c88}
+#fuel{position:relative;height:22px;background:var(--panel);border-radius:11px;overflow:hidden}
+#ffill{position:absolute;inset:0 auto 0 0;opacity:.8;transition:width .3s}
+#ftxt{position:relative;display:block;text-align:center;font-weight:700;font-size:13px;line-height:22px;text-shadow:0 1px 3px #000}
+html,body{overflow:hidden}body{height:100dvh}
+#open{background:linear-gradient(#ffbd4a,#e08a1e);color:#17191f;font-weight:700;font-size:16px;height:44px;flex:none;position:relative}
+#open.can::after{content:'!';position:absolute;right:12px;top:10px;width:22px;height:22px;border-radius:50%;background:#e0342b;color:#fff;line-height:22px;font-size:14px}
+#sheet{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;justify-content:flex-end}
+#sheet[hidden]{display:none}
+#back{position:absolute;inset:0;background:#0006}
+#panel{position:relative;background:#1d3354;border-radius:18px 18px 0 0;padding:12px 12px calc(14px + env(safe-area-inset-bottom,0px));max-width:460px;width:100%;margin:auto auto 0;box-shadow:0 -6px 24px #000a}
+#phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:17px;font-weight:700}
+#close{background:var(--panel);width:34px;height:34px;font-size:16px}
+#crew{position:absolute;inset:auto 0 0 0;height:24px;pointer-events:none}
+.mnr{position:absolute;bottom:0;left:22%;animation:walk 8s linear infinite}
+@keyframes walk{0%{left:22%;transform:scaleX(1)}49%{left:68%;transform:scaleX(1)}50%{left:68%;transform:scaleX(-1)}99%{left:22%;transform:scaleX(-1)}100%{left:22%;transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.mnr{animation:none}}
+.lamp2{animation:tw 1.8s infinite}
+.mnr svg{animation:bob .5s ease-in-out infinite alternate;filter:drop-shadow(0 2px 2px #0008)}
+@keyframes bob{to{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.lamp2,.mnr svg{animation:none}}
+.mnr::after{content:'';position:absolute;left:2px;right:2px;bottom:-2px;height:6px;border-radius:50%;background:#0006;z-index:-1}
+.mnr svg{display:block}
+.ib{position:absolute;top:30px;z-index:2;width:32px;height:32px;border-radius:50%;background:#0d1a33aa;font-size:16px}
+#toast{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-90px);z-index:18;background:#ffd978;color:#17191f;font-weight:700;padding:8px 16px;border-radius:20px;transition:transform .3s;max-width:90%;text-align:center}#toast.show{transform:translate(-50%,0)}
+#sheet2{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;justify-content:flex-end}#sheet2[hidden]{display:none}#back2{position:absolute;inset:0;background:#0006}
+#panel2{position:relative;background:#1d3354;border-radius:18px 18px 0 0;padding:12px;max-width:460px;width:100%;margin:auto auto 0;max-height:70vh;overflow:auto}
+#phead2{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:700}#close2{background:var(--panel);width:34px;height:34px}
+.ar{padding:9px 4px;border-bottom:1px solid #fff2;opacity:.5}.ar.on{opacity:1;color:#ffd978}
+#menu{position:fixed;inset:0;z-index:14;display:flex;align-items:center;justify-content:center}#menu[hidden]{display:none}#mback{position:absolute;inset:0;background:#000a}
+#mcard{position:relative;background:#1d3354;border-radius:18px;padding:16px;width:min(300px,86%);display:flex;flex-direction:column;gap:10px;text-align:center;font-size:20px}
+#mcard button{background:#35557f;padding:13px;font-size:16px;border-bottom:3px solid #0006}#restart.sure{background:#b3362c}
+#tip{z-index:3}
+.win:nth-child(odd)::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#2a1a10 2.6px,transparent 3px),radial-gradient(ellipse at 50% 100%,#2a1a10 5px,transparent 5.5px)}
+@keyframes shiver{50%{transform:translateX(1.5px)}}
+#house.cold .win:nth-child(odd)::before{animation:shiver .2s infinite}
+.t-g{background:linear-gradient(135deg,#fff3b0,#e8a012 55%,#7a5200)!important}
+.t-i{background:linear-gradient(135deg,#e8fbff,#6cc4ff 50%,#2a6a9a)!important}
+.t-b{background:linear-gradient(135deg,#ff9b6b,#c0341d 50%,#5a0f08)!important;animation:pls .5s infinite alternate}
+@keyframes pls{to{scale:1.07}}
+.sp{position:absolute;left:50%;top:60%;width:5px;height:5px;border-radius:50%;background:#ffd35c;pointer-events:none;animation:spk .5s forwards;z-index:2}
+@keyframes spk{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+#aur{position:absolute;inset:0 0 40% 0;opacity:0;transition:opacity 3s;background:linear-gradient(100deg,transparent 10%,#5dffb066 30%,#6a7dff55 55%,#ff7bf044 75%,transparent 90%);filter:blur(10px);animation:aur 8s ease-in-out infinite alternate;pointer-events:none}
+#scene.clear #aur{opacity:1}
+@keyframes aur{to{transform:translateX(24px) skewX(8deg)}}
+#stove.lit{filter:drop-shadow(0 0 10px #ff8a1fcc)}
+#stove path[fill="#ff8a1f"]{animation:fl .35s infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+@keyframes fl{to{transform:scaleY(1.25)}}
+#deal{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:12;background:#7dff9a;color:#17191f;font-weight:700;padding:12px 18px;border-radius:14px;box-shadow:0 4px 16px #000a}#deal[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){#aur,.t-b,#stove path{animation:none!important}}
+#tut{position:fixed;inset:0;z-index:16;pointer-events:none}#tut[hidden]{display:none}
+#hole{position:fixed;border-radius:14px;box-shadow:0 0 0 150vmax #2c3140d9,0 0 0 3px #ffd978,0 0 18px 4px #ffd978;transition:all .25s}
+#hint{position:fixed;left:50%;transform:translateX(-50%);max-width:82%;background:#ffd978;color:#17191f;font-weight:700;padding:10px 14px;border-radius:14px;text-align:center;font-size:15px;box-shadow:0 4px 16px #0008;animation:nod 1s infinite alternate}
+@keyframes nod{to{margin-top:-5px}}
+</style></head><body>
+<div class="row"><span id="lvl"></span><span id="coal"></span></div>
+<div class="row"><span id="temp"></span><span id="left"></span></div>
+<div class="row"><span id="score"></span><span id="best"></span></div>
+<div id="bar"><div id="fill"></div></div>
+<div id="fuel"><i id="ffill"></i><span id="ftxt"></span></div>
+<div id="scene"><svg id="bg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 160L70 70l55 65 70-90 85 100 55-60 65 75v40H0z" fill="#5d769c"/><path d="M195 45l-24 31 15-5 11 9 9-7 13 6zM70 70l-17 21 17-6 14 8z" fill="#fff"/><g fill="#1f4a43" stroke="#fff" stroke-width="1.5"><path id="pine" d="M40 95l18 30H49l19 30H55l17 28H8l17-28H12l19-30h-9z"/><use href="#pine" x="45" y="45" transform="scale(.8)"/><use href="#pine" x="315"/><use href="#pine" x="400" y="40" transform="scale(.8)"/></g><path d="M0 180q60-18 130 0t140 0 130-4v24H0z" fill="#eef5ff"/></svg><div id="aur"></div><div id="orb"></div><div id="therm"><div id="tube"><div id="merc"></div></div><span id="out"></span></div><div id="snow"></div><button id="pbtn" class="ib" style="left:6px">⏸</button><div id="msg"></div><div id="stove"></div><div id="roof"></div><div id="house"></div><div id="crew"></div></div>
+<div id="pit"><div id="tip"></div><button id="rock"></button></div>
+<button id="open">⬆ Прокачка</button>
+<div id="sheet" hidden><div id="back"></div><div id="panel"><div id="phead"><b>Прокачка</b><span id="pc"></span><button id="close">✕</button></div><div id="shop"><button id="b0"></button><button id="b1"></button><button id="b2"></button><button id="b3"></button></div></div></div>
+<svg id="frost" viewBox="0 0 400 800" preserveAspectRatio="none"><path id="ice" fill="none" stroke="#eaf7ff" stroke-width="1.3"/></svg>
+<div id="menu" hidden><div id="mback"></div><div id="mcard"><b>Пауза</b><button id="resume">▶ Продолжить</button><button id="snd"></button><button id="achb">🏆 Достижения</button><button id="restart">↻ Перезапуск</button></div></div>
+<div id="tut" hidden><div id="hole"></div><div id="hint"></div></div>
+<button id="deal" hidden></button>
+<div id="toast"></div><div id="sheet2" hidden><div id="back2"></div><div id="panel2"><div id="phead2"><b>Достижения</b><button id="close2">✕</button></div><div id="alist"></div></div></div>
+<div id="cover"><h1 id="head">Last Ember</h1><p id="text">Днём разбивайте уголь и набирайте нужную сумму из осколков. Ночью не дайте дому замёрзнуть.</p><button id="go">Играть</button></div>
+<script>
+window.onerror=(m,u,l)=>{const t=document.getElementById('text');if(t)t.textContent='Ошибка: '+m+' (стр. '+l+')'};
+const $=id=>document.getElementById(id);
+const names=['Землянка','Избушка','Домик','Изба-пятистенка','Коттедж','Дом на две семьи','Усадьба','Терем','Общежитие','Многоэтажка','Башня','Квартал'];
+const need=h=>1.2*1.28**h,eff=p=>.92**p,pick=k=>Math.round(1.3**k+k*.4),mn=v=>v?+(.5*(1-.8**v)*need(s.up[0])*eff(s.up[1])).toFixed(2):0;
+const KEY='teply-dom';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(v){try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}}
+function record(d,key='-best'){try{const r=Math.max(d,+localStorage.getItem(KEY+key)||0);localStorage.setItem(KEY+key,r);return r}catch(e){return d}}
+function score(){return Math.floor((s.score||0)+(day()-1)*100)}
+const cost=(i,v)=>Math.round([200*1.6**v,80*1.5**v,70*1.5**v,300*1.7**v][i]/10)*10;
+const label=['Дом','Печка','Кирка','Шахтёры'];
+let s,run=false,last,combo=1,hp=5;
+let round=null,note='';
+function clearPit(){document.querySelectorAll('.bit,.pop').forEach(e=>e.remove());$('rock').hidden=false;rtype=pickType();hp=rtype=='i'?6:3;round=null;note=''}
+let rtype='n';function pickType(){if((typeof s=='object'&&s&&s.rocks||0)<3)return 'n';const r=Math.random();return r<.15?'g':r<.3?'i':r<.4?'b':'n'}
+function finish(ok,why){if(tstep==4){tstep=0;tutShow()}
+const n=ok?Math.round(round.goal*pick(s.up[2])*combo*(round.gold?2:1)*(round.mult||1)):0;
+s.coal+=n;s.score=(s.score||0)+n;sfx(ok?'win':'fail');vib(ok?[30,40,30]:80);combo=ok?Math.min(5,combo+1):1;const lastTut=round.tut&&s.rocks==3;clearPit();note=(ok?`<span style="color:#7dff9a">Точно! +${n}</span>`:`<span style="color:#ff6b6b">${why}</span>`)+(lastTut?'<br><span style="color:#ffd978;font-size:15px">Учёба пройдена! Теперь берите только нужные</span>':'');
+}
+function smash(){
+if(tstep==1){tstep=4;tutShow()}const tut=(s.rocks||0)<3;s.rocks=(s.rocks||0)+1;const L=Math.min(s.up[0],6),count=tut?4:6+Math.min(L,3),max=tut?4:6+L*3;
+const w=Array.from({length:count},()=>1+Math.floor(Math.random()*max));
+const order=w.map((_,i)=>i).sort(()=>Math.random()-.5);
+const goal=order.slice(0,tut?count:L<2?3:4).reduce((a,i)=>a+w[i],0);
+const gold=Math.floor(Math.random()*count);
+round={goal,tut,mult:tut?1:{n:1,g:3,i:1.5,b:2.5}[rtype],sum:0,gold:false,end:s.t+(tut?14:(9-L*.6)*(rtype=='b'?.55:1))};$('rock').hidden=true;
+w.forEach((v,i)=>{const b=document.createElement('i');b.className='bit'+(i==gold?' gold':'');b.textContent=v;
+b.style.left=(i%5*19+3+Math.random()*4)+'%';b.style.top=(34+Math.floor(i/5)*70+Math.random()*24)+'px';
+b.take=()=>{if(!run||!round)return;const on=b.classList.toggle('sel');round.sum+=on?v:-v;sfx(on?'pick':'unpick',Math.min(1,round.sum/round.goal));if(i==gold)round.gold=on;
+if(round.sum==round.goal)finish(true);draw()};
+$('pit').append(b)});
+}
+let ac=null,snd=true,got=[];try{snd=localStorage.getItem(KEY+'-snd')!=='0';got=JSON.parse(localStorage.getItem(KEY+'-ach'))||[]}catch(e){}
+function tone(f,d,ty='sine',v=.15,t0=0,f2){if(!snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}
+function sfx(k,x=0){switch(k){case'hit':tone(140,.12,'square',.12,0,60);break;case'pick':tone(500+x*500,.1,'triangle',.18);break;case'unpick':tone(300,.08,'triangle',.12);break;case'win':[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.18,i*.07));break;case'fail':tone(200,.3,'sawtooth',.12,0,90);break;case'up':[392,523,659].forEach((f,i)=>tone(f,.15,'square',.1,i*.08));break;case'night':tone(110,.8,'sine',.2,0,70);break;case'dawn':[330,392,494].forEach((f,i)=>tone(f,.4,'sine',.14,i*.15));break;case'ach':[659,784,988,1319].forEach((f,i)=>tone(f,.2,'triangle',.18,i*.09))}}
+function vib(p){try{snd&&navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+const ACH=[['st','Пережить первую метель',()=>day()>=3],['d3','Прожить 3 дня',()=>day()>=4],['d10','Прожить 10 дней',()=>day()>=11],['d25','Прожить 25 дней',()=>day()>=26],['m1','Первый шахтёр',()=>s.up[3]>=1],['m5','Артель: 5 шахтёров',()=>s.up[3]>=5],['h5','Дом 5 уровня',()=>s.up[0]>=4],['h10','Дом 10 уровня',()=>s.up[0]>=9],['f5','Печка 5 уровня',()=>s.up[1]>=4],['p5','Кирка 5 уровня',()=>s.up[2]>=4],['c5','Комбо ×5',()=>combo>=5],['s1','1000 очков',()=>score()>=1000],['s2','10000 очков',()=>score()>=10000]];
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),3000)}
+function checkAch(){for(const [id,t,f] of ACH)if(!got.includes(id)&&f()){got.push(id);try{localStorage.setItem(KEY+'-ach',JSON.stringify(got))}catch(e){}toast('🏆 '+t);sfx('ach')}}
+let paused=false,rt;
+const sndLabel=()=>$('snd').textContent=snd?'🔊 Звук: вкл':'🔇 Звук: выкл';sndLabel();
+$('snd').onclick=()=>{snd=!snd;try{localStorage.setItem(KEY+'-snd',snd?1:0)}catch(e){}sndLabel()};
+function pauseOff(){paused=false;$('menu').hidden=true}
+$('pbtn').onclick=()=>{if(run){paused=true;if(wg)wg.gain.value=0;$('menu').hidden=false}};
+$('resume').onclick=$('mback').onclick=pauseOff;
+$('restart').onclick=()=>{const b=$('restart');if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Точно? Прогресс сотрётся';clearTimeout(rt);rt=setTimeout(()=>{b.classList.remove('sure');b.textContent='↻ Перезапуск'},3500);return}b.classList.remove('sure');b.textContent='↻ Перезапуск';save(null);pauseOff();$('go').onclick()};
+$('achb').onclick=()=>{$('alist').innerHTML=ACH.map(([id,t])=>`<div class="ar${got.includes(id)?' on':''}">${got.includes(id)?'🏆':'🔒'} ${t}</div>`).join('');$('sheet2').hidden=false};
+$('back2').onclick=$('close2').onclick=()=>$('sheet2').hidden=true;
+let wg=null,deal=null,dealT=null;
+function windInit(){if(!ac||wg)return;const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const src=ac.createBufferSource();src.buffer=b;src.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=500;wg=ac.createGain();wg.gain.value=0;src.connect(f);f.connect(wg);wg.connect(ac.destination);src.start()}
+function spark(){const p=$('pit');for(let i=0;i<7;i++){const e=document.createElement('i');e.className='sp';e.style.cssText=`--dx:${(Math.random()-.5)*110}px;--dy:${-20-Math.random()*60}px`;p.append(e);setTimeout(()=>e.remove(),500)}}
+function events(){if(night()||s.t<(s.nextEv||55)||deal)return;s.nextEv=s.t+45+Math.random()*35;const r=Math.random(),B=need(s.up[0])*eff(s.up[1]);
+if(r<.3){const n=Math.round(15+B*12);s.coal+=n;toast('🎁 Соседи принесли уголь: +'+n)}
+else if(r<.55){s.block=s.t+10;clearPit();toast('⚠ Обвал! Шахта закрыта на 10 секунд')}
+else if(r<.75){s.frost=s.t+15;toast('🥶 Лютый мороз! Расход ×1.5 на 15 секунд')}
+else{const x=Math.max(10,Math.round(B*20));deal=x;$('deal').textContent=`🛒 Торговец: ${x} угля → ${Math.round(x*2.5)}`;$('deal').hidden=false;clearTimeout(dealT);dealT=setTimeout(()=>{deal=null;$('deal').hidden=true},9000)}}
+$('deal').onclick=()=>{if(deal&&s.coal>=deal){s.coal+=deal*1.5;sfx('win');toast('🛒 Выгодный обмен!')}else toast('Не хватает угля');deal=null;$('deal').hidden=true;clearTimeout(dealT)};
+let tstep=0,tutDone=false;try{tutDone=!!localStorage.getItem(KEY+'-tut')}catch(e){}
+const TT={1:['#pit','👆 Бейте глыбу, чтобы добыть уголь'],2:['#open','Угля хватает! Откройте «Прокачка»'],3:['#b2','Купите кирку: больше угля за осколок'],4:['#pit','🧩 Глыба раскололась! Нажимайте на маленькие кусочки, чтобы набрать ровно число сверху (🎯)']};
+function tutShow(){$('tut').hidden=!tstep;if(tstep)tutPlace()}
+function tutPlace(){if(!tstep)return;if(tstep==3&&$('sheet').hidden)tstep=2;const [sel,txt]=TT[tstep],r=document.querySelector(sel).getBoundingClientRect(),h=$('hole'),t=$('hint'),pd=4;t.textContent=txt;h.style.cssText=`left:${r.left-pd}px;top:${r.top-pd}px;width:${r.width+pd*2}px;height:${r.height+pd*2}px`;t.style.top=Math.max(8,r.top-pd-t.offsetHeight-14)+'px'}
+setInterval(tutPlace,250);
+function tutStart(){if(tutDone||s.up[2]>0||(s.rocks||0)>0)return;tstep=1;tutShow()}
+function minerSVG(w){return `<svg viewBox="0 0 36 40" width="${w}" height="${Math.round(w*1.11)}"><circle class="lamp2" cx="16" cy="8" r="6" fill="#fff6c0" opacity=".45"/><rect x="10" y="26" width="5" height="13" rx="2" fill="#2b2f3a"/><rect x="17" y="26" width="5" height="13" rx="2" fill="#2b2f3a"/><rect x="7" y="22" width="18" height="12" rx="5" fill="#d86a2a"/><rect x="7" y="28" width="18" height="2.5" fill="#ffe27a"/><path d="M25 34L30 17" stroke="#8a5a32" stroke-width="2.4" stroke-linecap="round"/><path d="M24 17q6-7 11 0" stroke="#c5ccda" stroke-width="2.8" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="19" rx="6.5" ry="6" fill="#f2c9a0"/><path d="M9.5 20q6.5 13 13 0q-6.5 3.5-13 0z" fill="#8a4f2a"/><circle cx="13.5" cy="17.5" r="1" fill="#222"/><circle cx="18.5" cy="17.5" r="1" fill="#222"/><path d="M8 15a8 8 0 0116 0z" fill="#ffc93c"/><rect x="6" y="14" width="20" height="3" rx="1.5" fill="#e0a31a"/><circle cx="16" cy="9" r="2.3" fill="#fffbe0"/></svg>`}
+function set(el,h){if(el._h!==h)el.innerHTML=el._h=h}
+function pickSVG(k){const hue=Math.floor(k/10)*90;k=Math.floor(k/2)%5;const c=['#b98552','#a9adb5','#dfe8f5','#ffc93c','#5ff0ff'][k];
+return `<svg style="filter:hue-rotate(${hue}deg)" viewBox="0 0 40 40" width="34" height="34"><path d="M9 36L26 13" stroke="#8a5a32" stroke-width="5" stroke-linecap="round"/><path d="M${8-k} ${13-k}Q27 ${1-k} ${36+k} ${28+k}Q27 12 ${8-k} ${13-k}Z" fill="${c}" stroke="${c}" stroke-width="${1+k}" stroke-linejoin="round"/>${k>2?'<path d="M33 3v8M29 7h8" stroke="#fff" stroke-width="2"/>':''}</svg>`}
+function stoveSVG(p,size){const hue=Math.floor(p/10)*90;p=Math.floor(p/2)%5;const f=(x,y)=>`<path d="M${x} ${y}q-7-5 0-14q1 6 4 6q5 4 0 8z" fill="#ff8a1f"/>`;
+const art=[
+'<path d="M24 14V2" stroke="#777" stroke-width="5"/><ellipse cx="24" cy="28" rx="15" ry="14" fill="#8b5a45"/><path d="M14 40l-3 7M34 40l3 7" stroke="#555" stroke-width="3"/><circle cx="24" cy="30" r="9" fill="#222"/>'+f(23,38),
+'<path d="M30 2h9v14h-9z" fill="#a5452f"/><path d="M5 14h38v33H5z" fill="#b8503a"/><path d="M5 25h38M5 36h38M18 14v11M30 25v11M15 36v11" stroke="#e8b9a0"/><path d="M14 45V33q10-12 20 0v12z" fill="#222"/>'+f(23,44),
+'<path d="M21 2h7v12h-7z" fill="#555d6b"/><rect x="7" y="12" width="34" height="30" rx="4" fill="#1b1d23" stroke="#aab" stroke-width="2"/><rect x="13" y="19" width="22" height="17" rx="8" fill="#3a1d10"/><path d="M12 42v5M36 42v5" stroke="#aab" stroke-width="4"/>'+f(23,35),
+'<path d="M14 12V3h22" stroke="#c97b3d" stroke-width="4" fill="none"/><rect x="9" y="9" width="30" height="38" rx="8" fill="#dfe5ee"/><circle cx="24" cy="21" r="7" fill="#fff" stroke="#c0392b" stroke-width="2"/><path d="M24 21l4-3" stroke="#222"/><rect x="15" y="32" width="18" height="11" fill="#222"/>'+f(23,42),
+'<rect x="6" y="5" width="36" height="42" rx="10" fill="#15324a" stroke="#5ff0ff" stroke-width="2"/><circle cx="24" cy="24" r="12" fill="#5ff0ff55" stroke="#5ff0ff" stroke-width="3"/><circle cx="24" cy="24" r="5" fill="#fff"/><path d="M14 41h20" stroke="#ffbd4a" stroke-width="3"/>'];
+return `<svg style="filter:hue-rotate(${hue}deg)" viewBox="0 0 48 48" width="${size}" height="${size}">${art[p]}</svg>`}
+function reset(){combo=1;clearPit();s={coal:15,temp:80,up:[0,0,0,0],t:0,final:false}}
+function night(){return s.t%70>=45}
+function day(){return Math.floor(s.t/70)+1}
+function stormNow(){return night()&&day()%2==0}
+function use(){return need(s.up[0])*eff(s.up[1])*(stormNow()?2.2:night()?1.5:1)*(s.t<(s.frost||0)?1.5:1)}
+function ice(x,y,a,l,d){const X=x+Math.cos(a)*l,Y=y+Math.sin(a)*l;let p=`M${x|0} ${y|0}L${X|0} ${Y|0}`;if(d)for(const t of[.4,.75])for(const q of[-.8,.8])p+=ice(x+(X-x)*t,y+(Y-y)*t,a+q,l*.38,d-1);return p}
+$('ice').setAttribute('d',[[0,0,.8],[400,0,2.35],[0,800,-.8],[400,800,-2.35]].map(([x,y,a])=>[-.6,0,.6].map(q=>ice(x,y,a+q,q?65:100,2)).join('')).join(''));
+function house(){const n=Math.min(s.up[0],6),h=$('house');const t=s.up[0],P=[['#a8683f','#7d4628'],['#b9855a','#8f5b36'],['#c0614a','#8e3f2f'],['#9aa7b8','#6f7c8f'],['#d8c9a8','#b4a47e'],['#8f6aa0','#664a78'],['#5f8f78','#3f6a55'],['#c9a24a','#977728']][t%8],R=['#8e3038','#2f5d8a','#3b7a57','#7a3b8a','#a65b1f','#4a4a5e'][t%6],rs=document.documentElement.style;rs.setProperty('--w1',P[0]);rs.setProperty('--w2',P[1]);rs.setProperty('--roof',R);h.classList.toggle('brick',t%2==1);h.classList.toggle('arch',t>=3);$('roof').style.filter='drop-shadow(0 -5px 0 #fff)';h.style.gridTemplateColumns=`repeat(${2+Math.ceil(n/2)},20px)`;h.innerHTML='<i class="win"></i>'.repeat((2+Math.ceil(n/2))*(1+Math.floor((n+1)/2)));$('roof').style.width=h.offsetWidth+36+'px';garland(h,h.offsetWidth+36)}
+function garland(h,W){
+const cols=['#ff4d4d','#ffd93d','#5dff7a','#4da6ff','#ff7bf0'];let i=0,out='',lights='';
+const bulb=(x,y)=>{const c=cols[i%5];lights+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${c}" style="color:${c};animation-delay:${(i%4)*.35}s"/>`;i++};
+const line=(x0,y0,x1,y1)=>{const len=Math.hypot(x1-x0,y1-y0),m=Math.max(1,Math.round(len/15));for(let k=0;k<m;k++){const t=(k+.5)/m;bulb(x0+(x1-x0)*t,y0+(y1-y0)*t)}};
+line(0,34,18,0);line(18,0,W-18,0);line(W-18,0,W,34);
+const seg=Math.max(2,Math.round(W/44)),sw=W/seg;let d='';
+for(let s2=0;s2<seg;s2++){const x0=s2*sw,x1=x0+sw;d+=`M${x0} 36Q${x0+sw/2} 56 ${x1} 36`;for(const t of[.2,.4,.6,.8])bulb(x0+sw*t,36+2*t*(1-t)*10)}
+out=`<svg class="gl" width="${W}" height="60" viewBox="0 0 ${W} 60" style="position:absolute;left:-18px;top:-34px;overflow:visible;pointer-events:none"><path d="M0 34L18 0H${W-18}L${W} 34" fill="none" stroke="#1c3a2a" stroke-width="1.2"/><path d="${d}" fill="none" stroke="#1c3a2a" stroke-width="1.2"/>${lights}</svg>`;
+h.insertAdjacentHTML('beforeend',out+'<i class="lamp" style="left:-30px"></i><i class="lamp" style="right:-30px"></i>')}
+function draw(){
+const [h,p,k]=s.up,storm=stormNow(),dark=night(),burn=use();
+const cold=dark?-25-day()-(storm?10:0):-8-day();
+$('out').textContent=cold+'°';$('merc').style.height=(100+cold*2)+'%';
+$('scene').classList.toggle('night',dark);
+const f=dark?(s.t%70-45)/25:(s.t%70)/45;
+$('orb').style.cssText=`right:auto;left:calc(${f*100}% - ${f*30}px);top:${125-Math.sin(Math.PI*f)*95}px`;
+$('frost').style.opacity=Math.min(1,(dark?.65:.25)+(storm?.25:0)+(s.temp<40?.3:0));
+$('rock').hidden=dark||!!round||s.t<(s.block||0);['g','i','b'].forEach(t=>$('rock').classList.toggle('t-'+t,rtype==t));
+$('house').classList.toggle('cold',s.temp<40);$('scene').classList.toggle('clear',dark&&!storm);$('stove').classList.toggle('lit',s.coal>0);
+if(wg)wg.gain.value=snd&&run&&!paused?(storm?.12:dark?.05:0):0;
+$('lvl').textContent=`Дом ${h+1}: ${names[Math.min(h,names.length-1)]}`;
+const mr=dark?0:mn(s.up[3]||0),sl=dark&&s.up[3]?' <small style="color:#8fb4ff">😴 спят</small>':'';$('coal').innerHTML=`Уголь: ${Math.floor(s.coal)}`+(mr?` <small style="color:#7dff9a">+${mr}/с</small>`:sl);
+set($('crew'),Array.from({length:dark?0:Math.min(s.up[3]||0,8)},(_,k)=>`<i class="mnr" style="animation-duration:${7+k%3*2}s;animation-delay:-${k*2.3}s">${minerSVG(26)}</i>`).join(''));
+$('score').textContent=`⭐ Очки: ${score()}`;$('best').textContent=`🏆 Рекорд: ${record(score(),'-score')}`;
+const deg=Math.round(s.temp*.35-10),col=deg<0?'#2f7de1':'#e0342b';
+$('temp').textContent=`В доме: ${deg>0?'+':''}${deg}°`;
+$('temp').style.color=col;
+const b0=need(h)*eff(p),m=day()%2==0?2.2:1.5,dr=dark?0:45-s.t%70,nr=dark?70-s.t%70:25,target=Math.max(0,(b0-mn(s.up[3]))*dr)+b0*m*nr,ok=s.coal>=target,col2=ok?'#7dff9a':s.coal>=target*.6?'#ffd978':'#ff6b6b';
+$('left').textContent=ok?'✔ До утра хватит':`⚠ Не хватает ${Math.ceil(target-s.coal)}`;$('left').style.color=col2;
+$('ffill').style.cssText=`width:${Math.min(100,s.coal/target*100)}%;background:${col2}`;
+$('ftxt').textContent=`🔥 ${Math.floor(s.coal)} / ${Math.ceil(target)} угля до утра`;
+$('fill').style.cssText=`width:${s.temp}%;background:${deg<0?'#6cc4ff':'#ff6a4d'}`;
+const rest=Math.ceil((dark?70:45)-s.t%70);
+$('msg').textContent=`${storm?'❄️ Метель':dark?'🌙 Ночь':'☀️ День'} ${day()}: ${rest} с. Расход ${burn.toFixed(1)}/с`;
+$('scene').classList.toggle('storm',storm);
+document.querySelectorAll('.win').forEach(w=>w.style.background=s.temp>35?'#ffbd4a':'#6cc4ff');
+const sp=(c,t)=>`<span style="color:${c}">${t}</span>`;
+set($('tip'),round?(round.tut?sp('#ffd978','Бери все! '):'')+sp('#ffd978','🎯'+round.goal)+' '+sp(round.sum>round.goal?'#ff6b6b':'#7dff9a',round.sum)+' '+sp('#6cc4ff','⏱'+Math.ceil(round.end-s.t)):(dark?sp('#8fb4ff','🌙 Шахта спит'):note||sp('#ffbd4a','Бей!')+' '+sp('#6cc4ff','×'+combo)+({g:' '+sp('#ffd93d','✨×3'),i:' '+sp('#9fe3ff','🧊×1.5'),b:' '+sp('#ff7b5c','💣×2.5')}[rtype]||'')));
+set($('rock'),pickSVG(k)+'<br>'+hp);
+set($('stove'),stoveSVG(p,72));
+$('roof').classList.toggle('smoke',s.coal>0);
+s.up.forEach((v,i)=>{const b=$('b'+i),c=cost(i,v);b.style.order=-c;b.style.setProperty('--ac',['#e0765c','#ffbd4a','#6cc4ff','#7dff9a'][i]);
+const ic=i==0?'<svg viewBox="0 0 40 40" width="34" height="34"><path d="M4 20L20 6l16 14z" fill="#8e3038"/><rect x="8" y="20" width="24" height="16" fill="#b9855a"/><rect x="17" y="26" width="6" height="10" fill="#4a2616"/><rect x="11" y="23" width="4" height="4" fill="#ffd35c"/></svg>':i==1?stoveSVG(v,34):i==2?pickSVG(v):minerSVG(38);
+const ef=i==0?`дом больше, расход +${Math.round((need(v+1)/need(v)-1)*100)}%`:i==1?`расход −${Math.round((1-eff(v+1)/eff(v))*100)}%`:i==2?`+${pick(v+1)-pick(v)} за осколок`:`покроют +${Math.round(50*(.8**v-.8**(v+1)))}% расхода днём`;
+set(b,`${ic}<b>${label[i]} ${v+1}</b><small>${ef}</small><div class="cost"><i style="width:${Math.min(100,Math.floor(s.coal/c*20)*5)}%"></i><span>${c} угля</span></div>`);b.classList.toggle('can',s.coal>=c);b.disabled=s.coal<c});
+$('open').classList.toggle('can',s.up.some((v,i)=>s.coal>=cost(i,v)));$('pc').textContent='Уголь: '+Math.floor(s.coal);
+}
+function end(title,text){run=false;$('head').textContent=title;$('text').textContent=text;$('go').textContent='Сыграть ещё';$('cover').hidden=false}
+function tick(){
+const now=Date.now(),dt=Math.min((now-last)/1000,.2);last=now;
+if(!run||paused||tstep>0||document.hidden)return;
+const was=night();s.t+=dt;
+if(!was&&night()){clearPit();sfx('night')}if(was&&!night())sfx('dawn');
+if(round&&s.t>round.end)finish(false,'Не успели!');
+events();if(!tutDone&&!tstep&&s.up[2]==0&&s.coal>=cost(2,0)){tstep=2;tutShow()}
+const pm=night()?0:mn(s.up[3]||0)*dt;s.coal+=pm;s.score=(s.score||0)+pm;
+if(pm){s.pt=(s.pt||0)+dt;if(s.pt>=2){const g=document.createElement('b');g.className='pop';g.textContent='⛏ +'+Math.max(1,Math.round(pm/dt*s.pt));g.style.cssText=`left:${30+Math.random()*35}%;top:55%;color:#7dff9a;text-shadow:0 1px 3px #000;z-index:3`;$('scene').append(g);setTimeout(()=>g.remove(),700);s.pt=0}}
+const burn=use()*dt;
+if(s.coal>=burn){s.coal-=burn;s.temp=Math.min(100,s.temp+6*dt)}else{s.coal=0;s.temp=Math.max(0,s.temp-11*dt)}
+
+if(s.temp<=0){save(null);end('Дом замёрз',`Очки: ${score()}. Рекорд: ${record(score(),'-score')}. Дней: ${day()}, уровень дома: ${s.up[0]+1}.`)}else{save(s);checkAch()}
+draw();
+}
+$('rock').onpointerdown=e=>{if(!run)return;const r=$('rock');e.stopPropagation();r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit');navigator.vibrate&&navigator.vibrate(20);sfx('hit');spark();note='';if(!--hp)smash();draw()};
+$('pit').onpointerdown=e=>{e.target.take&&e.target.take()};
+$('open').onclick=()=>{$('sheet').hidden=false;if(tstep==2){tstep=3;tutShow()}};
+$('back').onclick=$('close').onclick=()=>$('sheet').hidden=true;
+[0,1,2,3].forEach(i=>$('b'+i).onclick=()=>{const c=cost(i,s.up[i]);if(run&&c&&s.coal>=c){s.coal-=c;s.up[i]++;sfx('up');if(tstep==3&&i==2){tstep=0;tutDone=true;try{localStorage.setItem(KEY+'-tut',1)}catch(e){}tutShow()}if(!i)house();draw()}});
+$('go').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();windInit()}catch(e){}reset();s=load()||s;s.up[3]=s.up[3]||0;$('sheet').hidden=true;$('cover').hidden=true;house();draw();last=Date.now();run=true;tutStart()};
+reset();house();draw();if(load())$('go').textContent='Продолжить';setInterval(tick,100);
+</script></body></html>
