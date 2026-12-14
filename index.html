@@ -141,12 +141,20 @@ html,body{overflow:hidden}body{height:100dvh}
 @keyframes smk{from{transform:translate(0,0) scale(.6);opacity:.8}to{transform:translate(8px,-16px) scale(1.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sm{animation:none}}
 .win{background:#ffbd4a}#house.chill .win{background:#6cc4ff}
+#fl{color:#9fd0ff}#bestf{color:#7dff9a}
+#hw{display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%}
+#house.tower{background:linear-gradient(90deg,var(--t1,#52678a),var(--t2,#2c3b57))!important;box-shadow:0 0 0 2px #1b2538;border-radius:3px 3px 0 0}
+#house.tower .win{border-radius:2px;box-shadow:none}
+#roof.tower{border:0;height:6px;background:#6b7a93}
+#roof.tower::before{left:calc(50% - 1.5px);top:-22px;width:3px;height:22px;background:#9aa6b8}
+#roof.tower::after{content:'';position:absolute;left:calc(50% - 3px);top:-27px;width:7px;height:7px;border-radius:50%;background:#ff3b3b;animation:tw 1.2s infinite}
 </style></head><body>
 <div class="row"><span id="lvl"></span><span id="coal"></span></div>
 <div class="row"><span id="temp"></span><span id="left"></span></div>
 <div class="row"><span id="score"></span><span id="best"></span></div>
+<div class="row"><span id="fl"></span><span id="bestf"></span></div>
 <div id="fuel"><i id="ffill"></i><span id="ftxt"></span></div>
-<div id="scene"><svg id="bg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 160L70 70l55 65 70-90 85 100 55-60 65 75v40H0z" fill="#5d769c"/><path d="M195 45l-24 31 15-5 11 9 9-7 13 6zM70 70l-17 21 17-6 14 8z" fill="#fff"/><g fill="#1f4a43" stroke="#fff" stroke-width="1.5"><path id="pine" d="M40 95l18 30H49l19 30H55l17 28H8l17-28H12l19-30h-9z"/><use href="#pine" x="45" y="45" transform="scale(.8)"/><use href="#pine" x="315"/><use href="#pine" x="400" y="40" transform="scale(.8)"/></g><path d="M0 180q60-18 130 0t140 0 130-4v24H0z" fill="#eef5ff"/></svg><div id="aur"></div><div id="orb"></div><div id="therm"><div id="tube"><div id="merc"></div></div><span id="out"></span></div><div id="snow"></div><div id="village"></div><button id="pbtn" class="ib" style="left:6px">⏸</button><div id="msg"></div><div id="stove"></div><div id="roof"></div><div id="house"></div><div id="crew"></div></div>
+<div id="scene"><svg id="bg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><path d="M0 160L70 70l55 65 70-90 85 100 55-60 65 75v40H0z" fill="#5d769c"/><path d="M195 45l-24 31 15-5 11 9 9-7 13 6zM70 70l-17 21 17-6 14 8z" fill="#fff"/><g fill="#1f4a43" stroke="#fff" stroke-width="1.5"><path id="pine" d="M40 95l18 30H49l19 30H55l17 28H8l17-28H12l19-30h-9z"/><use href="#pine" x="45" y="45" transform="scale(.8)"/><use href="#pine" x="315"/><use href="#pine" x="400" y="40" transform="scale(.8)"/></g><path d="M0 180q60-18 130 0t140 0 130-4v24H0z" fill="#eef5ff"/></svg><div id="aur"></div><div id="orb"></div><div id="therm"><div id="tube"><div id="merc"></div></div><span id="out"></span></div><div id="snow"></div><div id="village"></div><button id="pbtn" class="ib" style="left:6px">⏸</button><div id="msg"></div><div id="stove"></div><div id="hw"><div id="roof"></div><div id="house"></div></div><div id="crew"></div></div>
 <div id="pit"><div id="tip"></div><button id="rock"></button></div>
 <button id="open">⬆ Прокачка</button>
 <div id="sheet" hidden><div id="back"></div><div id="panel"><div id="phead"><b>Прокачка</b><span id="pc"></span><button id="close">✕</button></div><div id="shop"><button id="b0"></button><button id="b1"></button><button id="b2"></button><button id="b3"></button></div></div></div>
@@ -159,12 +167,15 @@ html,body{overflow:hidden}body{height:100dvh}
 <script>
 window.onerror=(m,u,l)=>{const t=document.getElementById('text');if(t)t.textContent='Ошибка: '+m+' (стр. '+l+')'};
 const $=id=>document.getElementById(id);
-const names=['Землянка','Избушка','Домик','Изба-пятистенка','Коттедж','Дом на две семьи','Усадьба','Терем','Общежитие','Многоэтажка','Башня','Квартал'];
+const names=['Землянка','Избушка','Домик','Изба-пятистенка','Коттедж','Дом на две семьи','Усадьба','Небоскрёб'];
 const need=h=>.6*1.28**h,eff=p=>.92**p,pick=k=>Math.round(1.3**k+k*.4),mn=v=>v?+(.5*(1-.8**v)*need(s.up[0])*eff(s.up[1])).toFixed(2):0;
 const KEY='teply-dom';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(v){try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}}
 function record(d,key='-best'){try{const r=Math.max(d,+localStorage.getItem(KEY+key)||0);localStorage.setItem(KEY+key,r);return r}catch(e){return d}}
+const floors=t=>t<=6?1+Math.floor((t+1)/2):t-2;
+let bestF=0;try{bestF=+localStorage.getItem(KEY+'-floors')||0}catch(e){}
+function recF(v){if(v>bestF){bestF=v;try{localStorage.setItem(KEY+'-floors',bestF)}catch(e){}}return bestF}
 let bestS=0;try{bestS=+localStorage.getItem(KEY+'-score')||0}catch(e){}
 function rec(v){if(v>bestS){bestS=v;try{localStorage.setItem(KEY+'-score',bestS)}catch(e){}}return bestS}
 function score(){return Math.floor((s.score||0)+(day()-1)*100)}
@@ -195,7 +206,7 @@ let ac=null,snd=true,got=[];try{snd=localStorage.getItem(KEY+'-snd')!=='0';got=J
 function tone(f,d,ty='sine',v=.15,t0=0,f2){if(!snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}
 function sfx(k,x=0){switch(k){case'hit':tone(140,.12,'square',.12,0,60);break;case'pick':tone(500+x*500,.1,'triangle',.18);break;case'unpick':tone(300,.08,'triangle',.12);break;case'win':[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.18,i*.07));break;case'fail':tone(200,.3,'sawtooth',.12,0,90);break;case'up':[392,523,659].forEach((f,i)=>tone(f,.15,'square',.1,i*.08));break;case'night':tone(110,.8,'sine',.2,0,70);break;case'dawn':[330,392,494].forEach((f,i)=>tone(f,.4,'sine',.14,i*.15));break;case'ach':[659,784,988,1319].forEach((f,i)=>tone(f,.2,'triangle',.18,i*.09))}}
 function vib(p){try{snd&&navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
-const ACH=[['st','Пережить первую метель',()=>day()>=3],['d3','Прожить 3 дня',()=>day()>=4],['d10','Прожить 10 дней',()=>day()>=11],['d25','Прожить 25 дней',()=>day()>=26],['m1','Первый шахтёр',()=>s.up[3]>=1],['m5','Артель: 5 шахтёров',()=>s.up[3]>=5],['h5','Дом 5 уровня',()=>s.up[0]>=4],['h10','Дом 10 уровня',()=>s.up[0]>=9],['f5','Печка 5 уровня',()=>s.up[1]>=4],['p5','Кирка 5 уровня',()=>s.up[2]>=4],['c5','Комбо ×5',()=>combo>=5],['s1','1000 очков',()=>score()>=1000],['s2','10000 очков',()=>score()>=10000]];
+const ACH=[['st','Пережить первую метель',()=>day()>=3],['d3','Прожить 3 дня',()=>day()>=4],['d10','Прожить 10 дней',()=>day()>=11],['d25','Прожить 25 дней',()=>day()>=26],['m1','Первый шахтёр',()=>s.up[3]>=1],['m5','Артель: 5 шахтёров',()=>s.up[3]>=5],['h5','Дом 5 уровня',()=>s.up[0]>=4],['h10','Дом 10 уровня',()=>s.up[0]>=9],['f5','Печка 5 уровня',()=>s.up[1]>=4],['p5','Кирка 5 уровня',()=>s.up[2]>=4],['c5','Комбо ×5',()=>combo>=5],['s1','1000 очков',()=>score()>=1000],['s2','10000 очков',()=>score()>=10000],['f10','Небоскрёб в 10 этажей',()=>floors(s.up[0])>=10],['f30','30 этажей до небес',()=>floors(s.up[0])>=30]];
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),3000)}
 function checkAch(){for(const [id,t,f] of ACH)if(!got.includes(id)&&f()){got.push(id);try{localStorage.setItem(KEY+'-ach',JSON.stringify(got))}catch(e){}toast('🏆 '+t);sfx('ach')}}
 let paused=false,rt;
@@ -221,7 +232,7 @@ const TT={1:['#pit','👆 Бейте глыбу, чтобы добыть уго�
 function tutShow(){$('tut').hidden=!tstep;if(tstep)tutPlace()}
 function tutPlace(){if(!tstep)return;if(tstep==3&&$('sheet').hidden)tstep=2;const [sel,txt]=TT[tstep],r=document.querySelector(sel).getBoundingClientRect(),h=$('hole'),t=$('hint'),pd=4;t.innerHTML=txt+(tstep==9?'<br><small style="opacity:.7">Нажмите, чтобы продолжить</small>':'');h.style.cssText=`left:${r.left-pd}px;top:${r.top-pd}px;width:${r.width+pd*2}px;height:${r.height+pd*2}px`;t.style.top=(r.top<180?r.bottom+pd+14:Math.max(8,r.top-pd-t.offsetHeight-14))+'px'}
 setInterval(tutPlace,250);
-const INFO=[['#b0','🏠 Дом: чем он больше, тем крупнее осколки и награда. Но и угля он тратит больше. Каждый 3-й уровень строит новый дом в посёлке.'],['#b1','🔥 Печка: улучшайте её, чтобы уголь сгорал медленнее.'],['#b3','⛏ Шахтёры: днём сами добывают уголь и покрывают часть расхода. Ночью спят.'],['#fuel','🔥 Сколько угля у вас и сколько нужно до утра. Зелёная шкала: хватит, красная: добывайте!'],['#temp','🌡 Температура в доме. Упадёт до −10°: жильцы замёрзнут.'],['#msg','🌙 Днём добывайте уголь, ночью шахта закрыта и холоднее. Здесь таймер до смены.'],['#score','⭐ Очки: добытый уголь и прожитые дни. Побейте свой рекорд!'],['#b2','⛏ Кирка: даёт шанс получить двойную добычу.']];
+const INFO=[['#b0','🏠 Дом: чем он больше, тем крупнее осколки и награда. Но и угля он тратит больше. Каждый 3-й уровень строит новый дом в посёлке, а с 8-го дом становится небоскрёбом: +1 этаж за улучшение.'],['#b1','🔥 Печка: улучшайте её, чтобы уголь сгорал медленнее.'],['#b3','⛏ Шахтёры: днём сами добывают уголь и покрывают часть расхода. Ночью спят.'],['#fuel','🔥 Сколько угля у вас и сколько нужно до утра. Зелёная шкала: хватит, красная: добывайте!'],['#temp','🌡 Температура в доме. Упадёт до −10°: жильцы замёрзнут.'],['#msg','🌙 Днём добывайте уголь, ночью шахта закрыта и холоднее. Здесь таймер до смены.'],['#score','⭐ Очки: добытый уголь и прожитые дни. Побейте свой рекорд!'],['#b2','⛏ Кирка: даёт шанс получить двойную добычу.']];
 let info=[],keep=false,seen=[];try{seen=JSON.parse(localStorage.getItem(KEY+'-seen'))||[]}catch(e){}
 const tp=k=>INFO.find(x=>x[0]==k);
 const R=['#fuel','#temp','#msg','#score','#b2','#b1','#b0','#b3'].map(tp);
@@ -255,15 +266,17 @@ function stormNow(){return night()&&day()%2==0}
 function use(){return need(s.up[0])*eff(s.up[1])*(stormNow()?2.2:night()?1.5:1)*(s.t<(s.frost||0)?1.5:1)}
 function ice(x,y,a,l,d){const X=x+Math.cos(a)*l,Y=y+Math.sin(a)*l;let p=`M${x|0} ${y|0}L${X|0} ${Y|0}`;if(d)for(const t of[.4,.75])for(const q of[-.8,.8])p+=ice(x+(X-x)*t,y+(Y-y)*t,a+q,l*.38,d-1);return p}
 $('ice').setAttribute('d',[[0,0,.8],[400,0,2.35],[0,800,-.8],[400,800,-2.35]].map(([x,y,a])=>[-.6,0,.6].map(q=>ice(x,y,a+q,q?65:100,2)).join('')).join(''));
-function house(){const n=Math.min(s.up[0],6),h=$('house');const t=s.up[0],P=[['#a8683f','#7d4628'],['#b9855a','#8f5b36'],['#c0614a','#8e3f2f'],['#9aa7b8','#6f7c8f'],['#d8c9a8','#b4a47e'],['#8f6aa0','#664a78'],['#5f8f78','#3f6a55'],['#c9a24a','#977728']][t%8],R=['#8e3038','#2f5d8a','#3b7a57','#7a3b8a','#a65b1f','#4a4a5e'][t%6],rs=document.documentElement.style;rs.setProperty('--w1',P[0]);rs.setProperty('--w2',P[1]);rs.setProperty('--roof',R);h.classList.toggle('brick',t%2==1);h.classList.toggle('arch',t>=3);h.style.gridTemplateColumns=`repeat(${2+Math.ceil(n/2)},20px)`;h.innerHTML='<i class="win"></i>'.repeat((2+Math.ceil(n/2))*(1+Math.floor((n+1)/2)));$('roof').style.width=h.offsetWidth+36+'px';garland(h,h.offsetWidth+36);village(t)}
-function garland(h,W){
+function house(){const n=Math.min(s.up[0],6),h=$('house');const t=s.up[0],P=[['#a8683f','#7d4628'],['#b9855a','#8f5b36'],['#c0614a','#8e3f2f'],['#9aa7b8','#6f7c8f'],['#d8c9a8','#b4a47e'],['#8f6aa0','#664a78'],['#5f8f78','#3f6a55'],['#c9a24a','#977728']][t%8],R=['#8e3038','#2f5d8a','#3b7a57','#7a3b8a','#a65b1f','#4a4a5e'][t%6],rs=document.documentElement.style;rs.setProperty('--w1',P[0]);rs.setProperty('--w2',P[1]);rs.setProperty('--roof',R);const tw=t>6,cols=tw?4:2+Math.ceil(n/2),rows=Math.min(24,tw?t-2:1+Math.floor((n+1)/2)),k=Math.floor(Math.max(0,t-2)/10);h.classList.toggle('brick',!tw&&t%2==1);h.classList.toggle('arch',!tw&&t>=3);h.classList.toggle('tower',tw);$('roof').classList.toggle('tower',tw);rs.setProperty('--t1',`hsl(${(215+k*35)%360} 35% 42%)`);rs.setProperty('--t2',`hsl(${(215+k*35)%360} 38% 24%)`);h.style.gridTemplateColumns=`repeat(${cols},20px)`;h.innerHTML='<i class="win"></i>'.repeat(cols*rows);const rw=h.offsetWidth;$('roof').style.width=(tw?rw:rw+36)+'px';garland(h,tw?rw:rw+36,tw);village(t);fitHouse()}
+function fitHouse(){const w=$('hw');w.style.transform='none';const nat=w.offsetHeight,av=$('scene').clientHeight-46;w.style.transform=nat>av?`scale(${Math.max(.2,av/nat)})`:'none'}
+window.addEventListener('resize',()=>{if(typeof s=='object'&&s)fitHouse()});
+function garland(h,W,tw){
 const cols=['#ff4d4d','#ffd93d','#5dff7a','#4da6ff','#ff7bf0'];let i=0,out='',la='',lb='';
 const bulb=(x,y)=>{const c=cols[i%5],t=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${c}" stroke="${c}" stroke-opacity=".35" stroke-width="4"/>`;if(i%2)lb+=t;else la+=t;i++};
 const line=(x0,y0,x1,y1)=>{const len=Math.hypot(x1-x0,y1-y0),m=Math.max(1,Math.round(len/15));for(let k=0;k<m;k++){const t=(k+.5)/m;bulb(x0+(x1-x0)*t,y0+(y1-y0)*t)}};
-line(0,34,18,0);line(18,0,W-18,0);line(W-18,0,W,34);
+if(!tw){line(0,34,18,0);line(18,0,W-18,0);line(W-18,0,W,34)}
 const seg=Math.max(2,Math.round(W/44)),sw=W/seg;let d='';
 for(let s2=0;s2<seg;s2++){const x0=s2*sw,x1=x0+sw;d+=`M${x0} 36Q${x0+sw/2} 56 ${x1} 36`;for(const t of[.2,.4,.6,.8])bulb(x0+sw*t,36+2*t*(1-t)*10)}
-out=`<svg class="gl" width="${W}" height="60" viewBox="0 0 ${W} 60" style="position:absolute;left:-18px;top:-34px;overflow:visible;pointer-events:none"><path d="M-1 32L17 -3H${W-17}L${W+1} 32" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M0 34L18 0H${W-18}L${W} 34" fill="none" stroke="#1c3a2a" stroke-width="1.2"/><path d="${d}" fill="none" stroke="#1c3a2a" stroke-width="1.2"/><g class="ga">${la}</g><g class="gb">${lb}</g></svg>`;
+out=`<svg class="gl" width="${W}" height="60" viewBox="0 0 ${W} 60" style="position:absolute;left:${tw?0:-18}px;top:-34px;overflow:visible;pointer-events:none">${tw?'':`<path d="M-1 32L17 -3H${W-17}L${W+1} 32" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M0 34L18 0H${W-18}L${W} 34" fill="none" stroke="#1c3a2a" stroke-width="1.2"/>`}<path d="${d}" fill="none" stroke="#1c3a2a" stroke-width="1.2"/><g class="ga">${la}</g><g class="gb">${lb}</g></svg>`;
 h.insertAdjacentHTML('beforeend',out+'<i class="lamp" style="left:-30px"></i><i class="lamp" style="right:-30px"></i>')}
 function draw(){
 const [h,p,k]=s.up,storm=stormNow(),dark=night(),burn=use();
@@ -279,6 +292,7 @@ $('lvl').textContent=`Дом ${h+1}: ${names[Math.min(h,names.length-1)]}`;
 const mr=dark?0:mn(s.up[3]||0),sl=dark&&s.up[3]?' <small style="color:#8fb4ff">😴 спят</small>':'';$('coal').innerHTML=`Уголь: ${Math.floor(s.coal)}`+(mr?` <small style="color:#7dff9a">+${mr}/с</small>`:sl);
 set($('crew'),Array.from({length:dark?0:Math.min(s.up[3]||0,8)},(_,k)=>`<i class="mnr" style="animation-duration:${7+k%3*2}s;animation-delay:-${k*2.3}s">${minerSVG(26)}</i>`).join(''));
 $('score').textContent=`⭐ Очки: ${score()}`;$('best').textContent=`🏆 Рекорд: ${rec(score())}`;
+$('fl').textContent=`🏢 Этажи: ${floors(s.up[0])}`;$('bestf').textContent=`🏆 Рекорд: ${recF(floors(s.up[0]))}`;
 const deg=Math.round(s.temp*.35-10),col=deg<0?'#2f7de1':'#e0342b';
 $('temp').textContent=`В доме: ${deg>0?'+':''}${deg}°`;
 $('temp').style.color=col;
@@ -295,10 +309,10 @@ const sp=(c,t)=>`<span style="color:${c}">${t}</span>`;
 set($('tip'),round?(round.tut?sp('#ffd978','Бери все! '):'')+sp('#ffd978','🎯'+round.goal)+' '+sp(round.sum>round.goal?'#ff6b6b':'#7dff9a',round.sum)+' '+sp('#6cc4ff','⏱'+Math.ceil(round.end-s.t)):(dark?sp('#8fb4ff','🌙 Шахта спит'):note||sp('#ffbd4a','Бей!')+' '+sp('#6cc4ff','комбо +'+(combo-1)*10+'%')+({g:' '+sp('#ffd93d','✨×2'),i:' '+sp('#9fe3ff','🧊×1.5'),b:' '+sp('#ff7b5c','💣×2')}[rtype]||'')));
 set($('rock'),pickSVG(k)+'<br>'+hp);
 set($('stove'),stoveSVG(p,72));
-$('roof').classList.toggle('smoke',s.coal>0);
+$('roof').classList.toggle('smoke',s.coal>0&&s.up[0]<=6);
 s.up.forEach((v,i)=>{const b=$('b'+i),c=cost(i,v);b.style.order=-c;b.style.setProperty('--ac',['#e0765c','#ffbd4a','#6cc4ff','#7dff9a'][i]);
 const ic=i==0?'<svg viewBox="0 0 40 40" width="34" height="34"><path d="M4 20L20 6l16 14z" fill="#8e3038"/><rect x="8" y="20" width="24" height="16" fill="#b9855a"/><rect x="17" y="26" width="6" height="10" fill="#4a2616"/><rect x="11" y="23" width="4" height="4" fill="#ffd35c"/></svg>':i==1?stoveSVG(v,34):i==2?pickSVG(v):minerSVG(38);
-const ef=i==0?`дом больше, расход +${Math.round((need(v+1)/need(v)-1)*100)}%${(v+1)%3==0?' · 🏘 новый дом':''}`:i==1?`расход −${Math.round((1-eff(v+1)/eff(v))*100)}%`:i==2?`шанс ×2: ${Math.min(50,6*(v+1))}%`:`покроют +${Math.round(50*(.8**v-.8**(v+1)))}% расхода днём`;
+const ef=i==0?`${v+1>6?'+1 этаж':'дом больше'}, расход +${Math.round((need(v+1)/need(v)-1)*100)}%${(v+1)%3==0?' · 🏘 новый дом':''}`:i==1?`расход −${Math.round((1-eff(v+1)/eff(v))*100)}%`:i==2?`шанс ×2: ${Math.min(50,6*(v+1))}%`:`покроют +${Math.round(50*(.8**v-.8**(v+1)))}% расхода днём`;
 set(b,`${ic}<b>${label[i]} ${v+1}</b><small>${ef}</small><div class="cost"><i style="width:${Math.min(100,Math.floor(s.coal/c*20)*5)}%"></i><span>${c} угля</span></div>`);b.classList.toggle('can',s.coal>=c);b.disabled=s.coal<c});
 $('open').classList.toggle('can',s.up.some((v,i)=>s.coal>=cost(i,v)));$('pc').textContent='Уголь: '+Math.floor(s.coal);
 }
@@ -319,7 +333,7 @@ if(pm){s.pt=(s.pt||0)+dt;if(s.pt>=2){const g=document.createElement('b');g.class
 const burn=use()*dt;
 if(s.coal>=burn){s.coal-=burn;s.temp=Math.min(100,s.temp+6*dt)}else{s.coal=0;s.temp=Math.max(0,s.temp-11*dt)}
 
-if(s.temp<=0){save(null);end('Дом замёрз',`Очки: ${score()}. Рекорд: ${record(score(),'-score')}. Дней: ${day()}, уровень дома: ${s.up[0]+1}.`)}else{if(now-lastSave>2000){save(s);lastSave=now}checkAch()}
+if(s.temp<=0){save(null);end('Дом замёрз',`Очки: ${score()}. Рекорд: ${record(score(),'-score')}. Этажей: ${floors(s.up[0])} (рекорд ${recF(floors(s.up[0]))}). Дней: ${day()}.`)}else{if(now-lastSave>2000){save(s);lastSave=now}checkAch()}
 placeOrb();if(++dn%3==0)draw();
 }
 $('rock').onpointerdown=e=>{if(!run)return;const r=$('rock');e.stopPropagation();r.classList.remove('hit');void r.offsetWidth;r.classList.add('hit');navigator.vibrate&&navigator.vibrate(20);sfx('hit');spark();note='';if(!--hp)smash();draw()};
