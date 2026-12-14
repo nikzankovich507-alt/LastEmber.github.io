@@ -148,6 +148,72 @@ html,body{overflow:hidden}body{height:100dvh}
 #roof.tower{border:0;height:6px;background:#6b7a93}
 #roof.tower::before{left:calc(50% - 1.5px);top:-22px;width:3px;height:22px;background:#9aa6b8}
 #roof.tower::after{content:'';position:absolute;left:calc(50% - 3px);top:-27px;width:7px;height:7px;border-radius:50%;background:#ff3b3b;animation:tw 1.2s infinite}
+/* LAST EMBER — адаптация под экраны телефонов */
+:root {
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding:
+    max(6px, env(safe-area-inset-top, 0px))
+    10px
+    max(8px, env(safe-area-inset-bottom, 0px));
+  gap: clamp(3px, 0.8dvh, 7px);
+}
+
+.row {
+  flex: 0 0 auto;
+  font-size: clamp(12px, 2.4dvh, 17px);
+}
+
+#fuel {
+  flex: 0 0 20px;
+}
+
+#scene {
+  flex: 1 1 0;
+  min-height: 70px;
+  height: auto;
+}
+
+#pit {
+  flex: 0 0 clamp(88px, 19dvh, 150px);
+  height: clamp(88px, 19dvh, 150px);
+}
+
+#open {
+  flex: 0 0 44px;
+  height: 44px;
+  min-height: 44px;
+  width: 100%;
+  margin-bottom: 0;
+}
+
+@media (max-height: 600px) {
+  #pit {
+    flex-basis: 88px;
+    height: 88px;
+  }
+
+  #tip {
+    font-size: 15px;
+  }
+}
+/* глыба и осколки подстраиваются под высоту зоны добычи */
+#pit{--rh:min(112px,calc(var(--ph,150px)*.62))}
+#rock{height:var(--rh);width:calc(var(--rh)*1.16);margin:calc(var(--rh)*-.5) 0 0 calc(var(--rh)*-.58);font-size:calc(var(--rh)*.25)}
+#rock svg{width:calc(var(--rh)*.34);height:calc(var(--rh)*.34)}
 </style></head><body>
 <div class="row"><span id="lvl"></span><span id="coal"></span></div>
 <div class="row"><span id="temp"></span><span id="left"></span></div>
@@ -196,8 +262,9 @@ const order=w.map((_,i)=>i).sort(()=>Math.random()-.5);
 const goal=order.slice(0,tut?count:L<2?3:4).reduce((a,i)=>a+w[i],0);
 const gold=Math.floor(Math.random()*count);
 round={goal,tut,mult:tut?1:{n:1,g:2,i:1.5,b:2}[rtype],sum:0,gold:false,end:s.t+(tut?14:(9-L*.6)*(rtype=='b'?.55:1))};$('rock').hidden=true;
+const PH=$('pit').clientHeight||150,rws=count>5?2:1,top0=Math.min(30,PH*.3),bh=Math.max(26,Math.min(42,(PH-top0-6)/rws-4)),bw=Math.round(bh*46/42),gap=rws>1?Math.min(70,PH-top0-bh-6):0;
 w.forEach((v,i)=>{const b=document.createElement('i');b.className='bit'+(i==gold?' gold':'');b.textContent=v;
-b.style.left=(i%5*19+3+Math.random()*4)+'%';b.style.top=(34+Math.floor(i/5)*70+Math.random()*24)+'px';
+b.style.left=(i%5*19+3+Math.random()*4)+'%';b.style.top=(top0+Math.floor(i/5)*gap+Math.random()*4)+'px';b.style.width=bw+'px';b.style.height=bh+'px';b.style.fontSize=Math.max(12,Math.round(bh*.43))+'px';
 b.take=()=>{if(!run||!round)return;const on=b.classList.toggle('sel');round.sum+=on?v:-v;sfx(on?'pick':'unpick',Math.min(1,round.sum/round.goal));if(i==gold)round.gold=on;
 if(round.sum==round.goal)finish(true);draw()};
 $('pit').append(b)});
@@ -267,7 +334,7 @@ function use(){return need(s.up[0])*eff(s.up[1])*(stormNow()?2.2:night()?1.5:1)*
 function ice(x,y,a,l,d){const X=x+Math.cos(a)*l,Y=y+Math.sin(a)*l;let p=`M${x|0} ${y|0}L${X|0} ${Y|0}`;if(d)for(const t of[.4,.75])for(const q of[-.8,.8])p+=ice(x+(X-x)*t,y+(Y-y)*t,a+q,l*.38,d-1);return p}
 $('ice').setAttribute('d',[[0,0,.8],[400,0,2.35],[0,800,-.8],[400,800,-2.35]].map(([x,y,a])=>[-.6,0,.6].map(q=>ice(x,y,a+q,q?65:100,2)).join('')).join(''));
 function house(){const n=Math.min(s.up[0],6),h=$('house');const t=s.up[0],P=[['#a8683f','#7d4628'],['#b9855a','#8f5b36'],['#c0614a','#8e3f2f'],['#9aa7b8','#6f7c8f'],['#d8c9a8','#b4a47e'],['#8f6aa0','#664a78'],['#5f8f78','#3f6a55'],['#c9a24a','#977728']][t%8],R=['#8e3038','#2f5d8a','#3b7a57','#7a3b8a','#a65b1f','#4a4a5e'][t%6],rs=document.documentElement.style;rs.setProperty('--w1',P[0]);rs.setProperty('--w2',P[1]);rs.setProperty('--roof',R);const tw=t>6,cols=tw?4:2+Math.ceil(n/2),rows=Math.min(24,tw?t-2:1+Math.floor((n+1)/2)),k=Math.floor(Math.max(0,t-2)/10);h.classList.toggle('brick',!tw&&t%2==1);h.classList.toggle('arch',!tw&&t>=3);h.classList.toggle('tower',tw);$('roof').classList.toggle('tower',tw);rs.setProperty('--t1',`hsl(${(215+k*35)%360} 35% 42%)`);rs.setProperty('--t2',`hsl(${(215+k*35)%360} 38% 24%)`);h.style.gridTemplateColumns=`repeat(${cols},20px)`;h.innerHTML='<i class="win"></i>'.repeat(cols*rows);const rw=h.offsetWidth;$('roof').style.width=(tw?rw:rw+36)+'px';garland(h,tw?rw:rw+36,tw);village(t);fitHouse()}
-function fitHouse(){const w=$('hw');w.style.transform='none';const nat=w.offsetHeight,av=$('scene').clientHeight-46;w.style.transform=nat>av?`scale(${Math.max(.2,av/nat)})`:'none'}
+function fitHouse(){const pp=$('pit');pp.style.setProperty('--ph',pp.clientHeight+'px');const w=$('hw');w.style.transform='none';const nat=w.offsetHeight,av=$('scene').clientHeight-46;w.style.transform=nat>av?`scale(${Math.max(.2,av/nat)})`:'none'}
 window.addEventListener('resize',()=>{if(typeof s=='object'&&s)fitHouse()});
 function garland(h,W,tw){
 const cols=['#ff4d4d','#ffd93d','#5dff7a','#4da6ff','#ff7bf0'];let i=0,out='',la='',lb='';
