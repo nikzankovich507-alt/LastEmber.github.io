@@ -288,7 +288,7 @@ body {
 window.onerror=(m,u,l)=>{const t=document.getElementById('text');if(t)t.textContent='Ошибка: '+m+' (стр. '+l+')'};
 const $=id=>document.getElementById(id);
 const names=['Землянка','Избушка','Домик','Изба-пятистенка','Коттедж','Дом на две семьи','Усадьба','Небоскрёб'];
-const need=h=>.6*1.28**h,eff=p=>.92**p*.95**meta.u[0],pick=k=>Math.round(1.3**k+k*.4),mn=v=>{v+=meta.u[3];return v?+(.5*(1-.8**v)*need(s.up[0])*eff(s.up[1])).toFixed(2):0};
+const need=h=>.6*1.28**h,eff=p=>.92**p*.95**meta.u[0],pick=k=>Math.round(1.3**k+k*.4),mn=v=>{v+=meta.u[3]+(s.t<(s.helper||0)?1:0);return v?+(.5*(1-.8**v)*need(s.up[0])*eff(s.up[1])).toFixed(2):0};
 const KEY='teply-dom';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(v){try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}}
@@ -303,7 +303,7 @@ const cost=(i,v)=>Math.round([200*1.6**v,80*1.5**v,70*1.5**v,300*1.7**v][i]/10)*
 const label=['Дом','Печка','Кирка','Шахтёры'];
 let s,run=false,last,combo=1,hp=5;
 let round=null,note='';
-function clearPit(){document.querySelectorAll('.bit,.pop').forEach(e=>e.remove());$('rock').hidden=false;rtype=pickType();hp=rtype=='i'?6:3;round=null;note=''}
+function clearPit(){document.querySelectorAll('.bit,.pop').forEach(e=>e.remove());$('rock').hidden=false;rtype=pickType();hp=(rtype=='i'?6:3)+(typeof s=='object'&&s&&s.t<(s.snow||0)?2:0);round=null;note=''}
 let rtype='n';function pickType(){if((typeof s=='object'&&s&&s.rocks||0)<3)return 'n';const r=Math.random(),pg=Math.min(.5,.15+.03*meta.u[1]);return r<pg?'g':r<pg+.15?'i':r<pg+.25?'b':'n'}
 function finish(ok,why){if(tstep==4){tstep=0;tutShow()}
 const mu=Math.max(round.gold||Math.random()<Math.min(.5,.06*s.up[2])?2:1,round.mult||1),n=ok?Math.round(round.goal*mu*(1+.1*(combo-1))):0;
@@ -343,12 +343,27 @@ $('back2').onclick=$('close2').onclick=()=>$('sheet2').hidden=true;
 let wg=null,deal=null,dealT=null;
 function windInit(){if(!ac||wg)return;const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const src=ac.createBufferSource();src.buffer=b;src.loop=true;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=500;wg=ac.createGain();wg.gain.value=0;src.connect(f);f.connect(wg);wg.connect(ac.destination);src.start()}
 function spark(){const p=$('pit');for(let i=0;i<7;i++){const e=document.createElement('i');e.className='sp';e.style.cssText=`--dx:${(Math.random()-.5)*110}px;--dy:${-20-Math.random()*60}px`;p.append(e);setTimeout(()=>e.remove(),500)}}
-function events(){if(night()||s.t<(s.nextEv||55)||deal)return;s.nextEv=s.t+45+Math.random()*35;const r=Math.random(),B=need(s.up[0])*eff(s.up[1]);
-if(r<.3){const n=Math.round(15+B*12);s.coal+=n;toast('🎁 Соседи принесли уголь: +'+n)}
-else if(r<.55){s.block=s.t+10;clearPit();toast('⚠ Обвал! Шахта закрыта на 10 секунд')}
-else if(r<.75){s.frost=s.t+15;toast('🥶 Лютый мороз! Расход ×1.5 на 15 секунд')}
-else{const x=Math.max(10,Math.round(B*20));deal=x;$('deal').textContent=`🛒 Торговец: ${x} угля → ${Math.round(x*2.5)}`;$('deal').hidden=false;clearTimeout(dealT);dealT=setTimeout(()=>{deal=null;$('deal').hidden=true},9000)}}
-$('deal').onclick=()=>{if(deal&&s.coal>=deal){s.coal+=deal*1.5;meta.st.deals++;saveMeta();sfx('win');toast('🛒 Выгодный обмен!')}else toast('Не хватает угля');deal=null;$('deal').hidden=true;clearTimeout(dealT)};
+let dealK='t';
+function offer(k,x,txt){dealK=k;deal=x;$('deal').textContent=txt(x);$('deal').hidden=false;clearTimeout(dealT);dealT=setTimeout(()=>{deal=null;$('deal').hidden=true},9000)}
+const EV=[
+[14,B=>{const n=Math.round(15+B*12);s.coal+=n;toast('🎁 Соседи принесли уголь: +'+n)}],
+[10,B=>{s.block=s.t+10;clearPit();toast('⚠ Обвал! Шахта закрыта на 10 секунд')}],
+[10,B=>{s.frost=s.t+15;toast('🥶 Лютый мороз! Расход ×1.5 на 15 секунд')}],
+[10,B=>offer('t',Math.max(10,Math.round(B*20)),x=>`🛒 Торговец: ${x} угля → ${Math.round(x*2.5)}`)],
+[9,B=>{s.snow=s.t+30;toast('🌨 Снегопад! 30 секунд глыбы крепче: +2 удара')}],
+[9,B=>{s.helper=s.t+60;toast('👷 Бродячий шахтёр помогает 60 секунд')}],
+[9,B=>{s.thaw=s.t+20;s.temp=Math.min(100,s.temp+20);toast('☀ Оттепель! В доме теплее, расход меньше 20 с')}],
+[6,B=>{giveBooster()}],
+[8,B=>offer('g',Math.max(10,Math.round(B*20)),x=>`🎲 Странник: рискнуть ${x} угля? 50% на ×2.4`)],
+[8,B=>{s.temp=Math.max(5,s.temp-15);toast('🚪 Сквозняк! Дом остыл')}],
+[7,B=>offer('b',Math.max(10,Math.round(bprice()*.6/5)*5),x=>`🛒 Торговец: бустер за ${x} угля`)]];
+function events(){if(night()||s.t<(s.nextEv||55)||deal)return;s.nextEv=s.t+45+Math.random()*35;const B=need(s.up[0])*eff(s.up[1]);let r=Math.random()*EV.reduce((a,e)=>a+e[0],0);for(const e of EV){if((r-=e[0])<0){e[1](B);break}}}
+$('deal').onclick=()=>{if(deal&&s.coal>=deal){
+if(dealK=='t'){s.coal+=deal*1.5;sfx('win');toast('🛒 Выгодный обмен!')}
+else if(dealK=='g'){if(Math.random()<.5){s.coal+=deal*1.4;sfx('win');toast('🎲 Повезло! +'+Math.round(deal*1.4)+' угля')}else{s.coal-=deal;sfx('fail');toast('🎲 Не повезло: −'+deal+' угля')}}
+else{s.coal-=deal;giveBooster()}
+meta.st.deals++;saveMeta()}else toast('Не хватает угля');
+deal=null;$('deal').hidden=true;clearTimeout(dealT)};
 let tstep=0,tutDone=false,onboard=false;try{tutDone=!!localStorage.getItem(KEY+'-tut');onboard=localStorage.getItem(KEY+'-onb')==='1'}catch(e){}
 const TT={1:['#pit','👆 Бейте глыбу, чтобы добыть уголь'],2:['#open','Угля хватает! Откройте «Улучшения»'],3:['#b2','Купите кирку: шанс двойной добычи'],4:['#pit','Глыба раскололась! Нажимайте на маленькие кусочки, чтобы набрать сумму равную цели']};
 function tutShow(){$('tut').hidden=!tstep;if(tstep)tutPlace()}
@@ -386,7 +401,7 @@ function bst(){if(!s.bst)s.bst=[0,0,0,0];return s.bst}
 function giveBooster(i){const b=bst();if(i==null)i=Math.floor(Math.random()*4);if(b[i]>=3){toast('Запас бустеров полон');return}b[i]++;toast('🎁 Бустер: '+BST[i][0]+' '+BNAME[i]);sfx('ach');if(!seen.includes('boost')){seen.push('boost');try{localStorage.setItem(KEY+'-seen',JSON.stringify(seen))}catch(e){}info=[tp('#bbar')];keep=false;infoNext()}draw()}
 function dropBooster(){const i=Math.floor(Math.random()*4),e=document.createElement('b');e.className='drop';e.textContent=BST[i][0];e.take=()=>{if(!run||!e.isConnected)return;e.remove();giveBooster(i)};$('pit').append(e);setTimeout(()=>e.remove(),4200)}
 function useBooster(i){const b=bst();if(!run||b[i]<1)return;let ok=false;
-if(i==0&&!night()){const d=Math.min(20,s.t%70);if(d>=3){s.t-=d;if(round)round.end-=d;['frost','block','warm','nextEv'].forEach(k=>{if(s[k])s[k]-=d});ok=true;toast('☀ День продлён на '+Math.round(d)+' с')}}
+if(i==0&&!night()){const d=Math.min(20,s.t%70);if(d>=3){s.t-=d;if(round)round.end-=d;['frost','block','warm','nextEv','snow','helper','thaw'].forEach(k=>{if(s[k])s[k]-=d});ok=true;toast('☀ День продлён на '+Math.round(d)+' с')}}
 else if(i==1&&round){round.end+=6;ok=true;toast('⏱ +6 секунд на пример')}
 else if(i==2&&round&&!round.hinted){round.hinted=true;round.sol.forEach(k=>round.els[k]&&round.els[k].classList.add('hint'));ok=true;toast('🔍 Нужные осколки подсвечены')}
 else if(i==3){s.warm=Math.max(s.warm||0,s.t)+15;ok=true;toast('🔥 Печь не тратит уголь 15 с')}
@@ -428,7 +443,7 @@ function reset(){combo=1;clearPit();s={coal:15,temp:80,up:[0,0,0,0],t:0,final:fa
 function night(){return s.t%70>=45}
 function day(){return Math.floor(s.t/70)+1}
 function stormNow(){return night()&&day()%2==0}
-function use(){return need(s.up[0])*eff(s.up[1])*(stormNow()?2.2:night()?1.5:1)*(s.t<(s.frost||0)?1.5:1)*(s.t<(s.warm||0)?0:1)}
+function use(){return need(s.up[0])*eff(s.up[1])*(stormNow()?2.2:night()?1.5:1)*(s.t<(s.frost||0)?1.5:1)*(s.t<(s.warm||0)?0:1)*(s.t<(s.thaw||0)?.7:1)}
 function ice(x,y,a,l,d){const X=x+Math.cos(a)*l,Y=y+Math.sin(a)*l;let p=`M${x|0} ${y|0}L${X|0} ${Y|0}`;if(d)for(const t of[.4,.75])for(const q of[-.8,.8])p+=ice(x+(X-x)*t,y+(Y-y)*t,a+q,l*.38,d-1);return p}
 $('ice').setAttribute('d',[[0,0,.8],[400,0,2.35],[0,800,-.8],[400,800,-2.35]].map(([x,y,a])=>[-.6,0,.6].map(q=>ice(x,y,a+q,q?65:100,2)).join('')).join(''));
 function house(){const n=Math.min(s.up[0],6),h=$('house');const t=s.up[0],P=[['#a8683f','#7d4628'],['#b9855a','#8f5b36'],['#c0614a','#8e3f2f'],['#9aa7b8','#6f7c8f'],['#d8c9a8','#b4a47e'],['#8f6aa0','#664a78'],['#5f8f78','#3f6a55'],['#c9a24a','#977728']][t%8],R=['#8e3038','#2f5d8a','#3b7a57','#7a3b8a','#a65b1f','#4a4a5e'][t%6],rs=document.documentElement.style;rs.setProperty('--w1',P[0]);rs.setProperty('--w2',P[1]);rs.setProperty('--roof',R);const tw=t>6,cols=tw?4:2+Math.ceil(n/2),rows=Math.min(24,tw?t-2:1+Math.floor((n+1)/2)),k=Math.floor(Math.max(0,t-2)/10);h.classList.toggle('brick',!tw&&t%2==1);h.classList.toggle('arch',!tw&&t>=3);h.classList.toggle('tower',tw);$('roof').classList.toggle('tower',tw);rs.setProperty('--t1',`hsl(${(215+k*35)%360} 35% 42%)`);rs.setProperty('--t2',`hsl(${(215+k*35)%360} 38% 24%)`);h.style.gridTemplateColumns=`repeat(${cols},20px)`;h.innerHTML='<i class="win"></i>'.repeat(cols*rows);const rw=h.offsetWidth;$('roof').style.width=(tw?rw:rw+36)+'px';garland(h,tw?rw:rw+36,tw);village(t);fitHouse()}
@@ -455,7 +470,7 @@ $('house').classList.toggle('cold',s.temp<40);$('village').classList.toggle('col
 if(wg)wg.gain.value=snd&&run&&!paused?(storm?.12:dark?.05:0):0;
 $('lvl').textContent=`Дом ${h+1}: ${names[Math.min(h,names.length-1)]}`;
 const mr=dark?0:mn(s.up[3]||0),sl=dark&&(s.up[3]||meta.u[3])?' <small style="color:#8fb4ff">😴 спят</small>':'';$('coal').innerHTML=`Уголь: ${Math.floor(s.coal)}`+(mr?` <small style="color:#7dff9a">+${mr}/с</small>`:sl);
-set($('crew'),Array.from({length:dark?0:Math.min((s.up[3]||0)+meta.u[3],8)},(_,k)=>`<i class="mnr" style="animation-duration:${7+k%3*2}s;animation-delay:-${k*2.3}s">${minerSVG(26)}</i>`).join(''));
+set($('crew'),Array.from({length:dark?0:Math.min((s.up[3]||0)+meta.u[3]+(s.t<(s.helper||0)?1:0),8)},(_,k)=>`<i class="mnr" style="animation-duration:${7+k%3*2}s;animation-delay:-${k*2.3}s">${minerSVG(26)}</i>`).join(''));
 const flr=floors(s.up[0]);drawB();const bb=bst();for(let i=0;i<4;i++){const e=$('bs'+i);e.disabled=!bb[i];set(e,`${BST[i][0]}<small>${BST[i][1]}</small><i>${bb[i]}</i>`)}$('fbtn').textContent='❄️ '+meta.fl;$('fbtn').classList.toggle('can2',FU.some((x,i)=>meta.fl>=meta.u[i]+1));if(!$('sheet3').hidden)drawF();$('score').textContent=`⭐ ${score()} · 🏢 ${flr} эт.`;$('best').textContent=`🏆 ${rec(score())} · ${recF(flr)} эт.`;
 const deg=Math.round(s.temp*.35-10),col=deg<0?'#2f7de1':'#e0342b';
 $('temp').textContent=`В доме: ${deg>0?'+':''}${deg}°`;
