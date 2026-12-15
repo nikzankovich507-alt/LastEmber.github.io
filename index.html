@@ -262,6 +262,8 @@ body {
 #phead4{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:700;margin-bottom:6px}#close4{background:var(--panel);width:34px;height:34px}
 .sh{margin:10px 0 2px;font-size:13px;color:#ffd978;font-weight:700}
 .sr{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid #fff2;font-size:15px}.sr b{color:#7dff9a}
+#cover{overflow:auto}
+#cover h1{font-size:34px}
 </style></head><body>
 <div class="row"><span id="lvl"></span><span id="coal"></span></div>
 <div class="row"><span id="temp"></span><span id="left"></span></div>
@@ -281,7 +283,7 @@ body {
 <div id="sheet4" hidden><div id="back4"></div><div id="panel4"><div id="phead4"><b>📊 Статистика</b><button id="close4">✕</button></div><div id="slist"></div></div></div>
 <div id="toast"></div><div id="sheet2" hidden><div id="back2"></div><div id="panel2"><div id="phead2"><b>Достижения</b><button id="close2">✕</button></div><div id="alist"></div></div></div>
 <div id="splash"><svg viewBox="0 0 120 130" width="120" height="130"><circle cx="60" cy="78" r="46" fill="#ff8a1f" opacity=".16"/><circle cx="60" cy="80" r="30" fill="#ffd35c" opacity=".14"/><g class="fl1"><path fill="#ff8a1f" d="M60 12C60 12 90 42 90 78C90 98 76 112 60 112C44 112 30 98 30 78C30 60 42 52 48 40C51 49 57 52 60 52C66 40 60 26 60 12Z"/><path class="fl2" fill="#ffd35c" d="M60 62C60 62 76 78 76 92C76 102 68 108 60 108C52 108 44 102 44 92C44 82 54 76 60 62Z"/></g></svg><h1>Last Ember</h1><p>Согрей их до утра</p><div id="ld"><i></i></div><small>Загрузка…</small></div>
-<div id="cover"><h1 id="head">Last Ember</h1><p id="text">Днём разбивайте уголь и набирайте нужную сумму из осколков. Ночью не дайте дому замёрзнуть.</p><button id="go">Играть</button></div>
+<div id="cover"><h1 id="head">Last Ember</h1><p id="text">Зима. Печь вот-вот погаснет, а в доме люди. Согрейте их до утра!</p><button id="go">Играть</button></div>
 <script>
 window.onerror=(m,u,l)=>{const t=document.getElementById('text');if(t)t.textContent='Ошибка: '+m+' (стр. '+l+')'};
 const $=id=>document.getElementById(id);
@@ -305,7 +307,7 @@ function clearPit(){document.querySelectorAll('.bit,.pop').forEach(e=>e.remove()
 let rtype='n';function pickType(){if((typeof s=='object'&&s&&s.rocks||0)<3)return 'n';const r=Math.random(),pg=Math.min(.5,.15+.03*meta.u[1]);return r<pg?'g':r<pg+.15?'i':r<pg+.25?'b':'n'}
 function finish(ok,why){if(tstep==4){tstep=0;tutShow()}
 const mu=Math.max(round.gold||Math.random()<Math.min(.5,.06*s.up[2])?2:1,round.mult||1),n=ok?Math.round(round.goal*mu*(1+.1*(combo-1))):0;
-s.coal+=n;s.score=(s.score||0)+n;sfx(ok?'win':'fail');vib(ok?[30,40,30]:80);combo=ok?Math.min(5,combo+1):1;s.streak=ok?(s.streak||0)+1:0;if(ok&&s.streak%5==0)giveBooster();if(ok){meta.st.won++;meta.st.coal+=n;if(round.type=='g')meta.st.gold++;if(s.streak>meta.st.bestStreak)meta.st.bestStreak=s.streak}else meta.st.fails++;saveMeta();const lastTut=round.tut&&s.rocks==3;clearPit();note=(ok?`<span style="color:#7dff9a">Точно! +${n}${mu>1?' ×'+mu:''}</span>`:`<span style="color:#ff6b6b">${why}</span>`)+(lastTut?'<br><span style="color:#ffd978;font-size:15px">Учёба пройдена! Теперь берите только нужные</span>':'');
+s.coal+=n;s.score=(s.score||0)+n;sfx(ok?'win':'fail');vib(ok?[30,40,30]:80);combo=ok?Math.min(5,combo+1):1;s.streak=ok?(s.streak||0)+1:0;if(ok&&s.streak%5==0)giveBooster();if(ok){meta.st.won++;meta.st.coal+=n;if(round.type=='g')meta.st.gold++;if(s.streak>meta.st.bestStreak)meta.st.bestStreak=s.streak}else meta.st.fails++;saveMeta();const lastTut=round.tut&&s.rocks==3;clearPit();note=(ok?`<span style="color:#7dff9a">Точно! +${n}${mu>1?' ×'+mu:''}</span>`:`<span style="color:#ff6b6b">${why}</span>`)+(lastTut?'<br><span style="color:#ffd978;font-size:15px">Обучение завершено! Теперь выбирайте только нужные осколки</span>':'');
 }
 function smash(){
 if(tstep==1){tstep=4;tutShow()}const tut=(s.rocks||0)<3;s.rocks=(s.rocks||0)+1;meta.st.rocks++;const H=s.up[0],L=Math.min(H,6),count=tut?4:6+Math.min(L,3),max=tut?4:6+H*3;
