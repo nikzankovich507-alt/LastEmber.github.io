@@ -315,7 +315,7 @@ const w=Array.from({length:count},()=>1+Math.floor(Math.random()*max));
 const order=w.map((_,i)=>i).sort(()=>Math.random()-.5);
 const sol=order.slice(0,tut?count:L<2?3:4),goal=sol.reduce((a,i)=>a+w[i],0);
 const gold=Math.floor(Math.random()*count);
-round={goal,tut,sol,els:[],type:rtype,mult:tut?1:{n:1,g:2,i:1.5,b:2}[rtype],sum:0,gold:false,end:s.t+(tut?14:(9-L*.6)*(rtype=='b'?.55:1))};$('rock').hidden=true;
+round={goal,tut,sol,els:[],type:rtype,mult:tut?1:{n:1,g:2,i:1.5,b:2}[rtype],sum:0,gold:false,end:s.t+(tut?14:Math.max(5,(8+2.5*Math.sqrt(H))*(rtype=='b'?.65:1)))};$('rock').hidden=true;
 const PH=$('pit').clientHeight||150,PW=$('pit').clientWidth||320,rws=count>5?2:1,cols=Math.ceil(count/rws),top0=Math.min(30,PH*.3),availH=PH-top0-4,bh=Math.max(26,Math.min(42,availH/rws-6)),bw=Math.round(bh*46/42),colW=(PW-8)/cols,rowH=availH/rws;
 w.forEach((v,i)=>{const b=document.createElement('i');b.className='bit'+(i==gold?' gold':'');b.textContent=v;
 const col=i%cols,row=Math.floor(i/cols);b.style.left=(4+col*colW+(colW-bw)/2)+'px';b.style.top=(top0+row*rowH+(rowH-bh)/2)+'px';b.style.width=bw+'px';b.style.height=bh+'px';b.style.fontSize=Math.max(12,Math.round(bh*.43))+'px';
